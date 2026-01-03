@@ -6,18 +6,18 @@ This document describes the event-driven architecture of CycleBite using Event M
 
 ## Bounded Contexts Overview
 
-| Context | Description |
-|---------|-------------|
-| Tenant Lifecycle | Organization setup, configuration, billing |
-| User Management | Staff authentication, roles, permissions |
-| Recipe Management | Recipes, categories, modifiers |
+| Context               | Description                                  |
+|-----------------------|----------------------------------------------|
+| Tenant Lifecycle      | Organization setup, configuration, billing   |
+| User Management       | Staff authentication, roles, permissions     |
+| Recipe Management     | Recipes, categories, modifiers               |
 | Cycle Menu Management | Menu creation, approval workflow, publishing |
-| Customer Management | CRM, dietary profiles |
-| Ordering | Order placement, modifications, fulfillment |
-| Invoicing | Invoice generation, payment tracking |
-| Notifications | Email and in-app communications |
-| Audit Trail | Complete change history |
-| Reporting | Analytics and projections |
+| Customer Management   | CRM, dietary profiles                        |
+| Ordering              | Order placement, modifications, fulfillment  |
+| Invoicing             | Invoice generation, payment tracking         |
+| Notifications         | Email and in-app communications              |
+| Audit Trail           | Complete change history                      |
+| Reporting             | Analytics and projections                    |
 
 ---
 
@@ -25,14 +25,14 @@ This document describes the event-driven architecture of CycleBite using Event M
 
 ### Commands & Events
 
-| Command | Event |
-|---------|-------|
-| RegisterTenant | TenantRegistered |
+| Command                 | Event                    |
+|-------------------------|--------------------------|
+| RegisterTenant          | TenantRegistered         |
 | ConfigureTenantSettings | TenantSettingsConfigured |
-| ConfigureMealPeriods | MealPeriodsConfigured |
-| UpdateBillingStatus | BillingStatusUpdated |
-| ArchiveTenant | TenantArchived |
-| ReactivateTenant | TenantReactivated |
+| ConfigureMealPeriods    | MealPeriodsConfigured    |
+| UpdateBillingStatus     | BillingStatusUpdated     |
+| ArchiveTenant           | TenantArchived           |
+| ReactivateTenant        | TenantReactivated        |
 
 ### Read Models
 
@@ -46,15 +46,15 @@ This document describes the event-driven architecture of CycleBite using Event M
 
 ### Commands & Events
 
-| Command | Event |
-|---------|-------|
-| InviteStaffMember | StaffMemberInvited |
-| AcceptInvitation | StaffMemberRegistered |
-| AssignRole | RoleAssigned |
-| LoginUser | UserLoggedIn |
-| LogoutUser | UserLoggedOut |
-| RefreshToken | TokenRefreshed |
-| DeactivateUser | UserDeactivated |
+| Command           | Event                 |
+|-------------------|-----------------------|
+| InviteStaffMember | StaffMemberInvited    |
+| AcceptInvitation  | StaffMemberRegistered |
+| AssignRole        | RoleAssigned          |
+| LoginUser         | UserLoggedIn          |
+| LogoutUser        | UserLoggedOut         |
+| RefreshToken      | TokenRefreshed        |
+| DeactivateUser    | UserDeactivated       |
 
 ### Read Models
 
@@ -70,35 +70,35 @@ This document describes the event-driven architecture of CycleBite using Event M
 
 #### Categories
 
-| Command | Event |
-|---------|-------|
-| CreateCategory | CategoryCreated |
-| UpdateCategory | CategoryUpdated |
+| Command           | Event               |
+|-------------------|---------------------|
+| CreateCategory    | CategoryCreated     |
+| UpdateCategory    | CategoryUpdated     |
 | ReorderCategories | CategoriesReordered |
-| DeleteCategory | CategoryDeleted |
+| DeleteCategory    | CategoryDeleted     |
 
 #### Recipes
 
-| Command | Event |
-|---------|-------|
-| CreateRecipe | RecipeCreated |
-| UpdateRecipe | RecipeUpdated |
-| UploadRecipeImage | RecipeImageUploaded |
-| SetNutritionalData | NutritionalDataSet |
-| TagAllergens | AllergensTagged |
+| Command            | Event                 |
+|--------------------|-----------------------|
+| CreateRecipe       | RecipeCreated         |
+| UpdateRecipe       | RecipeUpdated         |
+| UploadRecipeImage  | RecipeImageUploaded   |
+| SetNutritionalData | NutritionalDataSet    |
+| TagAllergens       | AllergensTagged       |
 | TagDietaryPatterns | DietaryPatternsTagged |
-| DuplicateRecipe | RecipeDuplicated |
-| DeleteRecipe | RecipeDeleted |
+| DuplicateRecipe    | RecipeDuplicated      |
+| DeleteRecipe       | RecipeDeleted         |
 
 #### Modifiers
 
-| Command | Event |
-|---------|-------|
+| Command             | Event                |
+|---------------------|----------------------|
 | CreateModifierGroup | ModifierGroupCreated |
-| AddModifier | ModifierAdded |
-| UpdateModifier | ModifierUpdated |
-| ReorderModifiers | ModifiersReordered |
-| RemoveModifier | ModifierRemoved |
+| AddModifier         | ModifierAdded        |
+| UpdateModifier      | ModifierUpdated      |
+| ReorderModifiers    | ModifiersReordered   |
+| RemoveModifier      | ModifierRemoved      |
 | DeleteModifierGroup | ModifierGroupDeleted |
 
 ### Read Models
@@ -118,42 +118,42 @@ This is the **core aggregate** of CycleBite.
 
 #### Creation
 
-| Command | Event |
-|---------|-------|
-| CreateCycleMenu | CycleMenuCreated |
-| SetCycleLength | CycleLengthSet |
+| Command                | Event                   |
+|------------------------|-------------------------|
+| CreateCycleMenu        | CycleMenuCreated        |
+| SetCycleLength         | CycleLengthSet          |
 | ConfigurePauseBehavior | PauseBehaviorConfigured |
 
 #### Menu Building
 
-| Command | Event |
-|---------|-------|
-| AddMenuDay | MenuDayAdded |
-| AssignRecipeToSlot | RecipeAssignedToSlot |
+| Command              | Event                 |
+|----------------------|-----------------------|
+| AddMenuDay           | MenuDayAdded          |
+| AssignRecipeToSlot   | RecipeAssignedToSlot  |
 | RemoveRecipeFromSlot | RecipeRemovedFromSlot |
-| ReorderMenuItems | MenuItemsReordered |
+| ReorderMenuItems     | MenuItemsReordered    |
 
 #### Approval Workflow
 
-| Command | Event |
-|---------|-------|
+| Command         | Event                  |
+|-----------------|------------------------|
 | SubmitForReview | MenuSubmittedForReview |
-| ApproveMenu | MenuApproved |
-| RejectMenu | MenuRejected |
-| RequestChanges | ChangesRequested |
+| ApproveMenu     | MenuApproved           |
+| RejectMenu      | MenuRejected           |
+| RequestChanges  | ChangesRequested       |
 
 #### Publishing
 
-| Command | Event |
-|---------|-------|
-| PublishMenu | MenuPublished |
+| Command      | Event            |
+|--------------|------------------|
+| PublishMenu  | MenuPublished    |
 | SetStartDate | MenuStartDateSet |
 
 #### Pause/Resume
 
-| Command | Event |
-|---------|-------|
-| PauseMenu | MenuPaused |
+| Command    | Event       |
+|------------|-------------|
+| PauseMenu  | MenuPaused  |
 | ResumeMenu | MenuResumed |
 
 The `MenuPaused` event includes a `behavior` property with one of:
@@ -163,8 +163,8 @@ The `MenuPaused` event includes a `behavior` property with one of:
 
 #### Lifecycle
 
-| Command | Event |
-|---------|-------|
+| Command     | Event        |
+|-------------|--------------|
 | ArchiveMenu | MenuArchived |
 
 ### State Machine
@@ -192,28 +192,28 @@ Draft → PendingReview → Approved → Published ⇄ Paused
 
 #### Customer
 
-| Command | Event |
-|---------|-------|
-| CreateCustomer | CustomerCreated |
-| UpdateCustomer | CustomerUpdated |
-| TagCustomer | CustomerTagged |
-| UntagCustomer | CustomerUntagged |
-| DeleteCustomer | CustomerDeleted |
+| Command        | Event            |
+|----------------|------------------|
+| CreateCustomer | CustomerCreated  |
+| UpdateCustomer | CustomerUpdated  |
+| TagCustomer    | CustomerTagged   |
+| UntagCustomer  | CustomerUntagged |
+| DeleteCustomer | CustomerDeleted  |
 
 #### Dietary Profile
 
-| Command | Event |
-|---------|-------|
-| SetDietaryProfile | DietaryProfileSet |
-| AddAllergen | AllergenAdded |
-| RemoveAllergen | AllergenRemoved |
-| AddDietaryPattern | DietaryPatternAdded |
+| Command              | Event                 |
+|----------------------|-----------------------|
+| SetDietaryProfile    | DietaryProfileSet     |
+| AddAllergen          | AllergenAdded         |
+| RemoveAllergen       | AllergenRemoved       |
+| AddDietaryPattern    | DietaryPatternAdded   |
 | RemoveDietaryPattern | DietaryPatternRemoved |
 
 #### Menu Selection
 
-| Command | Event |
-|---------|-------|
+| Command         | Event             |
+|-----------------|-------------------|
 | SelectCycleMenu | CycleMenuSelected |
 
 ### Process Manager: Dietary Conflict Detection
@@ -237,32 +237,32 @@ Draft → PendingReview → Approved → Published ⇄ Paused
 
 #### Order Placement
 
-| Command | Event |
-|---------|-------|
-| AddItemToCart | ItemAddedToCart |
-| SelectModifiers | ModifiersSelected |
+| Command            | Event               |
+|--------------------|---------------------|
+| AddItemToCart      | ItemAddedToCart     |
+| SelectModifiers    | ModifiersSelected   |
 | RemoveItemFromCart | ItemRemovedFromCart |
-| PlaceOrder | OrderPlaced |
+| PlaceOrder         | OrderPlaced         |
 
 #### Modification Requests
 
-| Command | Event |
-|---------|-------|
+| Command                  | Event                      |
+|--------------------------|----------------------------|
 | RequestOrderModification | OrderModificationRequested |
-| ApproveModification | OrderModificationApproved |
-| RejectModification | OrderModificationRejected |
-| CancelOrder | OrderCancellationRequested |
-| ApproveCancellation | OrderCancelled |
+| ApproveModification      | OrderModificationApproved  |
+| RejectModification       | OrderModificationRejected  |
+| CancelOrder              | OrderCancellationRequested |
+| ApproveCancellation      | OrderCancelled             |
 
 #### Fulfillment
 
-| Command | Event |
-|---------|-------|
-| ConfirmOrder | OrderConfirmed |
+| Command          | Event              |
+|------------------|--------------------|
+| ConfirmOrder     | OrderConfirmed     |
 | StartPreparation | PreparationStarted |
-| MarkReady | OrderMarkedReady |
-| MarkDelivered | OrderDelivered |
-| CompleteOrder | OrderCompleted |
+| MarkReady        | OrderMarkedReady   |
+| MarkDelivered    | OrderDelivered     |
+| CompleteOrder    | OrderCompleted     |
 
 ### State Machine
 
@@ -295,13 +295,13 @@ Placed → Confirmed → InPreparation → Ready → Delivered → Completed
 
 ### Commands & Events
 
-| Command | Event |
-|---------|-------|
-| GenerateInvoice | InvoiceGenerated |
-| SendInvoice | InvoiceSent |
-| RecordPayment | PaymentRecorded |
-| MarkOverdue | InvoiceMarkedOverdue |
-| CancelInvoice | InvoiceCancelled |
+| Command         | Event                |
+|-----------------|----------------------|
+| GenerateInvoice | InvoiceGenerated     |
+| SendInvoice     | InvoiceSent          |
+| RecordPayment   | PaymentRecorded      |
+| MarkOverdue     | InvoiceMarkedOverdue |
+| CancelInvoice   | InvoiceCancelled     |
 
 `GenerateInvoice` is automatically triggered by `OrderPlaced` (1:1 relationship).
 
@@ -328,17 +328,17 @@ Draft → Sent → Paid
 
 ### Event-Triggered Notifications
 
-| Triggering Event | Notification |
-|-----------------|--------------|
-| MenuSubmittedForReview | ApprovalNotificationSent |
-| MenuApproved | MenuApprovedNotificationSent |
-| MenuPublished | MenuPublishedNotificationSent (to customers) |
-| OrderPlaced | OrderConfirmationSent |
-| OrderConfirmed | OrderStatusNotificationSent |
-| PreparationStarted | OrderStatusNotificationSent |
-| OrderMarkedReady | OrderReadyNotificationSent |
-| OrderModificationRequested | ModificationRequestNotificationSent |
-| DietaryConflictDetected | DietaryConflictAlertSent |
+| Triggering Event           | Notification                                 |
+|----------------------------|----------------------------------------------|
+| MenuSubmittedForReview     | ApprovalNotificationSent                     |
+| MenuApproved               | MenuApprovedNotificationSent                 |
+| MenuPublished              | MenuPublishedNotificationSent (to customers) |
+| OrderPlaced                | OrderConfirmationSent                        |
+| OrderConfirmed             | OrderStatusNotificationSent                  |
+| PreparationStarted         | OrderStatusNotificationSent                  |
+| OrderMarkedReady           | OrderReadyNotificationSent                   |
+| OrderModificationRequested | ModificationRequestNotificationSent          |
+| DietaryConflictDetected    | DietaryConflictAlertSent                     |
 
 ### Process Manager: Notification Dispatcher
 
@@ -391,12 +391,12 @@ Draft → Sent → Paid
 
 Reports are built as projections from domain events.
 
-| Source Events | Projection |
-|--------------|------------|
-| OrderPlaced, OrderItem events | DemandForecast |
-| OrderCompleted | MenuPerformance (popularity scores) |
-| OrderPlaced + Customer data | CustomerAnalytics (ordering patterns) |
-| InvoiceGenerated, PaymentRecorded | FinancialReports |
+| Source Events                     | Projection                            |
+|-----------------------------------|---------------------------------------|
+| OrderPlaced, OrderItem events     | DemandForecast                        |
+| OrderCompleted                    | MenuPerformance (popularity scores)   |
+| OrderPlaced + Customer data       | CustomerAnalytics (ordering patterns) |
+| InvoiceGenerated, PaymentRecorded | FinancialReports                      |
 
 ### Read Models
 
@@ -437,14 +437,14 @@ TIME →
 
 ## Key Aggregates
 
-| Aggregate | Root Entity | Key Invariants |
-|-----------|-------------|----------------|
-| Tenant | Tenant | Must have valid billing status |
-| CycleMenu | CycleMenu | Status transitions must follow approval workflow |
-| Recipe | Recipe | Must belong to a category |
-| Order | Order | Cannot be placed after cutoff; status transitions follow fulfillment workflow |
-| Customer | Customer | Dietary profile is optional but linked when present |
-| Invoice | Invoice | 1:1 relationship with Order |
+| Aggregate | Root Entity | Key Invariants                                                                |
+|-----------|-------------|-------------------------------------------------------------------------------|
+| Tenant    | Tenant      | Must have valid billing status                                                |
+| CycleMenu | CycleMenu   | Status transitions must follow approval workflow                              |
+| Recipe    | Recipe      | Must belong to a category                                                     |
+| Order     | Order       | Cannot be placed after cutoff; status transitions follow fulfillment workflow |
+| Customer  | Customer    | Dietary profile is optional but linked when present                           |
+| Invoice   | Invoice     | 1:1 relationship with Order                                                   |
 
 ---
 
