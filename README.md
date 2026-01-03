@@ -1,59 +1,348 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# CycleBite
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+A multi-tenant SaaS platform for cycle menu management with integrated CRM capabilities. CycleBite serves multiple food service verticals (institutional, meal prep, corporate catering) with a menu-centric design.
 
-## About Laravel
+## Tech Stack
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+| Component | Technology |
+|-----------|------------|
+| Backend | Laravel 12 with Octane (FrankenPHP) |
+| Database | MySQL 8.4 |
+| Cache/Queue | Redis 8.4 + Laravel Horizon |
+| Search | Meilisearch |
+| Real-time | Laravel Reverb (WebSockets) |
+| Frontend | Next.js (separate repository) |
+| Reverse Proxy | Traefik v3 |
+| Dev Environment | Spin (Docker) |
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Requirements
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+- [Docker Desktop](https://www.docker.com/products/docker-desktop/) (or Docker Engine + Docker Compose)
+- [Spin](https://serversideup.net/open-source/spin/) - Docker development CLI
 
-## Learning Laravel
+### Installing Spin
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
+```bash
+# macOS (Homebrew)
+brew install serversideup/tap/spin
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+# Linux / WSL
+bash -c "$(curl -fsSL https://raw.githubusercontent.com/serversideup/spin/main/tools/install.sh)"
+```
 
-## Laravel Sponsors
+## Getting Started
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+### 1. Clone the repository
 
-### Premium Partners
+```bash
+git clone git@github.com:davorminchorov/cyclebite.git
+cd cyclebite
+```
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+### 2. Configure environment
 
-## Contributing
+```bash
+cp .env.example .env
+```
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+Update the `.env` file with appropriate values:
 
-## Code of Conduct
+```env
+APP_NAME=CycleBite
+APP_URL=https://cyclebite.dev.test
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+DB_CONNECTION=mysql
+DB_HOST=mysql
+DB_PORT=3306
+DB_DATABASE=cyclebite
+DB_USERNAME=cyclebite
+DB_PASSWORD=cyclebite
+```
 
-## Security Vulnerabilities
+### 3. Add local domains to hosts file
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+Add the following entries to your `/etc/hosts` file (or `C:\Windows\System32\drivers\etc\hosts` on Windows):
+
+```
+127.0.0.1 cyclebite.dev.test
+127.0.0.1 vite.dev.test
+127.0.0.1 mailpit.dev.test
+127.0.0.1 reverb.dev.test
+127.0.0.1 meilisearch.dev.test
+```
+
+### 4. Trust the local SSL certificate
+
+The project includes self-signed certificates for local HTTPS. To avoid browser warnings:
+
+**macOS:**
+```bash
+sudo security add-trusted-cert -d -r trustRoot -k /Library/Keychains/System.keychain .infrastructure/conf/traefik/dev/certificates/local-ca.pem
+```
+
+**Linux (Ubuntu/Debian):**
+```bash
+sudo cp .infrastructure/conf/traefik/dev/certificates/local-ca.pem /usr/local/share/ca-certificates/local-ca.crt
+sudo update-ca-certificates
+```
+
+### 5. Start the development environment
+
+```bash
+spin up
+```
+
+This starts all services:
+- **php** - Laravel Octane application server
+- **node** - Vite dev server for frontend assets
+- **mysql** - MySQL 8.4 database
+- **redis** - Redis for cache and queues
+- **horizon** - Laravel Horizon queue worker
+- **reverb** - Laravel Reverb WebSocket server
+- **meilisearch** - Search engine
+- **mailpit** - Email testing
+- **traefik** - Reverse proxy with SSL termination
+- **schedule** - Laravel scheduler
+
+### 6. Install dependencies and set up the application
+
+```bash
+# Install PHP dependencies
+spin exec php composer install
+
+# Generate application key
+spin exec php php artisan key:generate
+
+# Run database migrations
+spin exec php php artisan migrate
+
+# Install Node dependencies
+spin exec node npm install
+```
+
+## Development URLs
+
+| Service | URL |
+|---------|-----|
+| Application | https://cyclebite.dev.test |
+| Vite Dev Server | https://vite.dev.test |
+| Mailpit (Email) | https://mailpit.dev.test |
+| Reverb (WebSocket) | https://reverb.dev.test |
+| Meilisearch | https://meilisearch.dev.test |
+| Traefik Dashboard | http://localhost:8080 |
+
+## Common Commands
+
+### Spin Commands
+
+```bash
+# Start all services
+spin up
+
+# Start in detached mode (background)
+spin up -d
+
+# Stop all services
+spin down
+
+# View logs
+spin logs
+
+# View logs for specific service
+spin logs php
+
+# Execute command in PHP container
+spin exec php <command>
+
+# Execute command in Node container
+spin exec node <command>
+```
+
+### Artisan Commands
+
+```bash
+# Run migrations
+spin exec php php artisan migrate
+
+# Run migrations fresh with seeders
+spin exec php php artisan migrate:fresh --seed
+
+# Clear all caches
+spin exec php php artisan optimize:clear
+
+# Create a new model with migration, factory, and seeder
+spin exec php php artisan make:model ModelName -mfs
+
+# Run the queue worker (if not using Horizon)
+spin exec php php artisan queue:work
+```
+
+### Testing
+
+```bash
+# Run all tests
+spin exec php php artisan test
+
+# Run specific test file
+spin exec php php artisan test tests/Feature/ExampleTest.php
+
+# Run tests with filter
+spin exec php php artisan test --filter=testName
+
+# Run tests in parallel
+spin exec php php artisan test --parallel
+```
+
+### Code Quality
+
+```bash
+# Run Laravel Pint (code formatter)
+spin exec php vendor/bin/pint
+
+# Run Pint on changed files only
+spin exec php vendor/bin/pint --dirty
+```
+
+### Database
+
+```bash
+# Access MySQL CLI
+spin exec mysql mysql -u cyclebite -pcyclebite cyclebite
+
+# Run database seeds
+spin exec php php artisan db:seed
+
+# Reset database
+spin exec php php artisan migrate:fresh
+```
+
+### Horizon (Queue Management)
+
+Horizon is automatically started with `spin up`. Access the dashboard at:
+https://cyclebite.dev.test/horizon
+
+```bash
+# Restart Horizon after code changes
+spin exec php php artisan horizon:terminate
+```
+
+### Meilisearch
+
+```bash
+# Import/sync search indexes
+spin exec php php artisan scout:sync-index-settings
+spin exec php php artisan scout:import "App\\Models\\YourModel"
+```
+
+## Project Structure
+
+```
+cyclebite/
+├── app/                    # Application code
+│   ├── Console/           # Artisan commands
+│   ├── Http/              # Controllers, middleware, requests
+│   └── Models/            # Eloquent models
+├── bootstrap/             # Framework bootstrap files
+├── config/                # Configuration files
+├── database/
+│   ├── factories/         # Model factories
+│   ├── migrations/        # Database migrations
+│   └── seeders/           # Database seeders
+├── docs/                  # Documentation
+│   └── spec.md           # Product specification
+├── public/                # Public assets
+├── resources/
+│   ├── css/              # Stylesheets
+│   ├── js/               # JavaScript/TypeScript
+│   └── views/            # Blade templates
+├── routes/                # Route definitions
+├── storage/               # Generated files, logs
+├── tests/                 # Test files
+│   ├── Feature/          # Feature tests
+│   └── Unit/             # Unit tests
+├── .infrastructure/       # Docker/infrastructure config
+│   └── conf/
+│       └── traefik/      # Traefik configuration
+├── docker-compose.yml     # Base Docker Compose config
+├── docker-compose.dev.yml # Development overrides
+├── Dockerfile.php         # PHP/Laravel container
+└── Dockerfile.node        # Node.js container
+```
+
+## Environment Configuration
+
+Key environment variables for development:
+
+| Variable | Description | Default |
+|----------|-------------|---------|
+| `APP_URL` | Application URL | `https://cyclebite.dev.test` |
+| `DB_HOST` | Database host | `mysql` |
+| `DB_DATABASE` | Database name | `cyclebite` |
+| `DB_USERNAME` | Database user | `cyclebite` |
+| `DB_PASSWORD` | Database password | `cyclebite` |
+| `REDIS_HOST` | Redis host | `redis` |
+| `REDIS_PASSWORD` | Redis password | `redispassword` |
+| `MEILISEARCH_HOST` | Meilisearch URL | `http://meilisearch:7700` |
+| `MEILISEARCH_KEY` | Meilisearch API key | `developmentkey1234567890` |
+
+## Troubleshooting
+
+### Containers won't start
+
+```bash
+# Check for port conflicts
+spin down
+docker ps -a
+
+# Remove all containers and volumes, start fresh
+spin down -v
+spin up
+```
+
+### Permission issues
+
+Spin automatically handles user/group ID mapping. If you still encounter issues:
+
+```bash
+# Fix storage permissions
+spin exec php chmod -R 775 storage bootstrap/cache
+spin exec php chown -R www-data:www-data storage bootstrap/cache
+```
+
+### Database connection refused
+
+Wait for MySQL to be fully healthy before running migrations:
+
+```bash
+# Check container health
+docker ps
+
+# MySQL should show "healthy" status before proceeding
+spin exec php php artisan migrate
+```
+
+### SSL certificate not trusted
+
+Re-add the certificate to your system trust store (see step 4 above), then restart your browser.
+
+### Vite assets not loading
+
+Ensure the Node container is running and check logs:
+
+```bash
+spin logs node
+```
+
+If needed, rebuild:
+
+```bash
+spin exec node npm run build
+```
+
+## Documentation
+
+- [Product Specification](docs/spec.md) - Detailed product requirements and technical design
 
 ## License
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+Proprietary - All rights reserved.
