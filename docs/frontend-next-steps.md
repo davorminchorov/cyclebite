@@ -761,19 +761,19 @@ frontend/src/features/onboarding/schemas/onboarding.ts
 
 ### 8.2 Checklist
 
-- [ ] Create onboarding API
-- [ ] Create useOnboarding hook
-- [ ] Create onboarding schemas
-- [ ] Build OnboardingWizard component
-- [ ] Build StepIndicator component
-- [ ] Build OnboardingStep1 (tenant info)
-- [ ] Build OnboardingStep2 (meal periods)
-- [ ] Build OnboardingStep3 (category)
-- [ ] Build OnboardingStep4 (recipe)
-- [ ] Build OnboardingStep5 (menu)
-- [ ] Build OnboardingStep6 (team invites)
-- [ ] Build OnboardingComplete component
-- [ ] Create onboarding page
+- [x] Create onboarding API
+- [x] Create useOnboarding hook
+- [x] Create onboarding schemas
+- [x] Build OnboardingWizard component
+- [x] Build StepIndicator component
+- [x] Build TenantInfoStep (tenant info)
+- [x] Build MealPeriodsStep (meal periods)
+- [x] Build CategoryStep (category)
+- [x] Build RecipeStep (recipe)
+- [x] Build MenuStep (menu)
+- [x] Build TeamStep (team invites)
+- [x] Build OnboardingComplete component
+- [x] Create onboarding page
 - [ ] Test full onboarding flow
 - [ ] Test redirect to dashboard
 
