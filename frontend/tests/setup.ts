@@ -1,10 +1,15 @@
 import '@testing-library/jest-dom/vitest'
 import { cleanup } from '@testing-library/react'
-import { afterEach, vi } from 'vitest'
+import { afterAll, afterEach, beforeAll, vi } from 'vitest'
 
-// Cleanup after each test
+import { server } from './mocks/server'
+
+// MSW server lifecycle
+beforeAll(() => server.listen({ onUnhandledRequest: 'error' }))
+afterAll(() => server.close())
 afterEach(() => {
   cleanup()
+  server.resetHandlers()
 })
 
 // Mock window.matchMedia
