@@ -13,25 +13,39 @@ return new class extends Migration
      */
     public function up(): void
     {
-        // Add new columns to users table
+        // Add new columns to users table (with existence checks for idempotency)
         Schema::table('users', function (Blueprint $table) {
             // Multi-tenancy support
-            $table->string('tenant_id')->nullable()->after('id');
-            $table->index('tenant_id');
+            if (! Schema::hasColumn('users', 'tenant_id')) {
+                $table->string('tenant_id')->nullable()->after('id');
+                $table->index('tenant_id');
+            }
 
             // Role-based access control
-            $table->string('role')->default('kitchen_staff')->after('email');
+            if (! Schema::hasColumn('users', 'role')) {
+                $table->string('role')->default('kitchen_staff')->after('email');
+            }
 
             // User status
-            $table->string('status')->default('active')->after('role');
+            if (! Schema::hasColumn('users', 'status')) {
+                $table->string('status')->default('active')->after('role');
+            }
 
             // Invitation fields
-            $table->string('invitation_token')->nullable()->unique()->after('status');
-            $table->timestamp('invitation_expires_at')->nullable()->after('invitation_token');
-            $table->string('invited_by')->nullable()->after('invitation_expires_at');
+            if (! Schema::hasColumn('users', 'invitation_token')) {
+                $table->string('invitation_token')->nullable()->unique()->after('status');
+            }
+            if (! Schema::hasColumn('users', 'invitation_expires_at')) {
+                $table->timestamp('invitation_expires_at')->nullable()->after('invitation_token');
+            }
+            if (! Schema::hasColumn('users', 'invited_by')) {
+                $table->string('invited_by')->nullable()->after('invitation_expires_at');
+            }
 
             // Soft deletes for deactivation
-            $table->softDeletes();
+            if (! Schema::hasColumn('users', 'deleted_at')) {
+                $table->softDeletes();
+            }
         });
     }
 

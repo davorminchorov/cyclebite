@@ -14,7 +14,7 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('tenants', function (Blueprint $table) {
-            $table->unsignedBigInteger('id')->primary();
+            $table->string('id')->primary();  // Snowflake ID stored as string
             $table->string('name');
             $table->string('timezone')->default('UTC');
             $table->string('locale')->default('en');

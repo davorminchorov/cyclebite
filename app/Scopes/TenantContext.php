@@ -31,6 +31,14 @@ class TenantContext
     }
 
     /**
+     * Alias for getCurrentTenantId().
+     */
+    public function getTenantId(): ?string
+    {
+        return $this->tenantId;
+    }
+
+    /**
      * Check if a tenant context is set.
      */
     public function hasTenant(): bool

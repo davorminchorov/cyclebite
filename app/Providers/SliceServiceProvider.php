@@ -29,6 +29,38 @@ use CycleBite\Identity\Logout\LogoutCommand;
 use CycleBite\Identity\Logout\LogoutHandler;
 use CycleBite\Identity\RefreshToken\RefreshTokenCommand;
 use CycleBite\Identity\RefreshToken\RefreshTokenHandler;
+use CycleBite\MenuPlanning\AddMenuDay\AddMenuDayCommand;
+use CycleBite\MenuPlanning\AddMenuDay\AddMenuDayHandler;
+use CycleBite\MenuPlanning\ApproveMenu\ApproveMenuCommand;
+use CycleBite\MenuPlanning\ApproveMenu\ApproveMenuHandler;
+use CycleBite\MenuPlanning\ArchiveMenu\ArchiveMenuCommand;
+use CycleBite\MenuPlanning\ArchiveMenu\ArchiveMenuHandler;
+use CycleBite\MenuPlanning\AssignRecipeToSlot\AssignRecipeToSlotCommand;
+use CycleBite\MenuPlanning\AssignRecipeToSlot\AssignRecipeToSlotHandler;
+use CycleBite\MenuPlanning\CreateCycleMenu\CreateCycleMenuCommand;
+use CycleBite\MenuPlanning\CreateCycleMenu\CreateCycleMenuHandler;
+use CycleBite\MenuPlanning\GetApprovalQueue\GetApprovalQueueHandler;
+use CycleBite\MenuPlanning\GetApprovalQueue\GetApprovalQueueQuery;
+use CycleBite\MenuPlanning\GetCycleMenuDetail\GetCycleMenuDetailHandler;
+use CycleBite\MenuPlanning\GetCycleMenuDetail\GetCycleMenuDetailQuery;
+use CycleBite\MenuPlanning\GetCycleMenuList\GetCycleMenuListHandler;
+use CycleBite\MenuPlanning\GetCycleMenuList\GetCycleMenuListQuery;
+use CycleBite\MenuPlanning\GetPublishedMenuCalendar\GetPublishedMenuCalendarHandler;
+use CycleBite\MenuPlanning\GetPublishedMenuCalendar\GetPublishedMenuCalendarQuery;
+use CycleBite\MenuPlanning\PauseMenu\PauseMenuCommand;
+use CycleBite\MenuPlanning\PauseMenu\PauseMenuHandler;
+use CycleBite\MenuPlanning\PublishMenu\PublishMenuCommand;
+use CycleBite\MenuPlanning\PublishMenu\PublishMenuHandler;
+use CycleBite\MenuPlanning\RejectMenu\RejectMenuCommand;
+use CycleBite\MenuPlanning\RejectMenu\RejectMenuHandler;
+use CycleBite\MenuPlanning\RemoveRecipeFromSlot\RemoveRecipeFromSlotCommand;
+use CycleBite\MenuPlanning\RemoveRecipeFromSlot\RemoveRecipeFromSlotHandler;
+use CycleBite\MenuPlanning\ResumeMenu\ResumeMenuCommand;
+use CycleBite\MenuPlanning\ResumeMenu\ResumeMenuHandler;
+use CycleBite\MenuPlanning\SubmitForReview\SubmitForReviewCommand;
+use CycleBite\MenuPlanning\SubmitForReview\SubmitForReviewHandler;
+use CycleBite\MenuPlanning\UpdateCycleMenu\UpdateCycleMenuCommand;
+use CycleBite\MenuPlanning\UpdateCycleMenu\UpdateCycleMenuHandler;
 use CycleBite\Tenant\ArchiveTenant\ArchiveTenantCommand;
 use CycleBite\Tenant\ArchiveTenant\ArchiveTenantHandler;
 use CycleBite\Tenant\ConfigureMealPeriods\ConfigureMealPeriodsCommand;
@@ -140,6 +172,25 @@ class SliceServiceProvider extends ServiceProvider
 
             $map->registerQueryHandler(GetStaffDirectoryQuery::class, GetStaffDirectoryHandler::class);
             $map->registerQueryHandler(GetUserPermissionsQuery::class, GetUserPermissionsHandler::class);
+
+            // MenuPlanning slice handlers
+            $map->registerCommandHandler(CreateCycleMenuCommand::class, CreateCycleMenuHandler::class);
+            $map->registerCommandHandler(UpdateCycleMenuCommand::class, UpdateCycleMenuHandler::class);
+            $map->registerCommandHandler(AddMenuDayCommand::class, AddMenuDayHandler::class);
+            $map->registerCommandHandler(AssignRecipeToSlotCommand::class, AssignRecipeToSlotHandler::class);
+            $map->registerCommandHandler(RemoveRecipeFromSlotCommand::class, RemoveRecipeFromSlotHandler::class);
+            $map->registerCommandHandler(SubmitForReviewCommand::class, SubmitForReviewHandler::class);
+            $map->registerCommandHandler(ApproveMenuCommand::class, ApproveMenuHandler::class);
+            $map->registerCommandHandler(RejectMenuCommand::class, RejectMenuHandler::class);
+            $map->registerCommandHandler(PublishMenuCommand::class, PublishMenuHandler::class);
+            $map->registerCommandHandler(PauseMenuCommand::class, PauseMenuHandler::class);
+            $map->registerCommandHandler(ResumeMenuCommand::class, ResumeMenuHandler::class);
+            $map->registerCommandHandler(ArchiveMenuCommand::class, ArchiveMenuHandler::class);
+
+            $map->registerQueryHandler(GetCycleMenuListQuery::class, GetCycleMenuListHandler::class);
+            $map->registerQueryHandler(GetCycleMenuDetailQuery::class, GetCycleMenuDetailHandler::class);
+            $map->registerQueryHandler(GetApprovalQueueQuery::class, GetApprovalQueueHandler::class);
+            $map->registerQueryHandler(GetPublishedMenuCalendarQuery::class, GetPublishedMenuCalendarHandler::class);
 
             return $map;
         });
