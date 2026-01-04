@@ -9,7 +9,7 @@ export interface User {
   email: string
   name: string
   role: UserRole
-  tenantId: string
+  tenantId: string | null
 }
 
 export interface Session {
