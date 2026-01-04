@@ -1,3 +1,7 @@
 export { Logo } from './Logo'
 export { MarketingHeader } from './MarketingHeader'
 export { MarketingFooter } from './MarketingFooter'
+export { HeroSection } from './HeroSection'
+export { SocialProofSection } from './SocialProofSection'
+export { FeatureOverviewSection } from './FeatureOverviewSection'
+export { FinalCTASection } from './FinalCTASection'

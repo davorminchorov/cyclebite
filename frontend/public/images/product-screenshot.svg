@@ -1,0 +1,79 @@
+<svg width="1200" height="800" viewBox="0 0 1200 800" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- Background -->
+  <rect width="1200" height="800" fill="#F9FAFB"/>
+
+  <!-- Header -->
+  <rect width="1200" height="64" fill="#FFFFFF"/>
+  <rect y="64" width="1200" height="1" fill="#E5E7EB"/>
+
+  <!-- Sidebar -->
+  <rect y="64" width="240" height="736" fill="#FFFFFF"/>
+  <rect x="240" y="64" width="1" height="736" fill="#E5E7EB"/>
+
+  <!-- Sidebar items -->
+  <rect x="16" y="80" width="208" height="40" rx="6" fill="#ECFDF5"/>
+  <rect x="16" y="128" width="208" height="40" rx="6" fill="transparent"/>
+  <rect x="16" y="176" width="208" height="40" rx="6" fill="transparent"/>
+  <rect x="16" y="224" width="208" height="40" rx="6" fill="transparent"/>
+
+  <!-- Main content area -->
+  <rect x="256" y="80" width="928" height="704" fill="#FFFFFF" rx="8"/>
+
+  <!-- Page title -->
+  <rect x="280" y="104" width="200" height="24" rx="4" fill="#1F2937"/>
+  <rect x="280" y="136" width="300" height="16" rx="4" fill="#9CA3AF"/>
+
+  <!-- Calendar grid -->
+  <g>
+    <!-- Day headers -->
+    <rect x="280" y="176" width="120" height="32" rx="4" fill="#F3F4F6"/>
+    <rect x="408" y="176" width="120" height="32" rx="4" fill="#F3F4F6"/>
+    <rect x="536" y="176" width="120" height="32" rx="4" fill="#F3F4F6"/>
+    <rect x="664" y="176" width="120" height="32" rx="4" fill="#F3F4F6"/>
+    <rect x="792" y="176" width="120" height="32" rx="4" fill="#F3F4F6"/>
+    <rect x="920" y="176" width="120" height="32" rx="4" fill="#F3F4F6"/>
+    <rect x="1048" y="176" width="120" height="32" rx="4" fill="#F3F4F6"/>
+
+    <!-- Day cells row 1 -->
+    <rect x="280" y="216" width="120" height="100" rx="4" fill="#FFFFFF" stroke="#E5E7EB"/>
+    <rect x="408" y="216" width="120" height="100" rx="4" fill="#FFFFFF" stroke="#E5E7EB"/>
+    <rect x="536" y="216" width="120" height="100" rx="4" fill="#FFFFFF" stroke="#E5E7EB"/>
+    <rect x="664" y="216" width="120" height="100" rx="4" fill="#FFFFFF" stroke="#E5E7EB"/>
+    <rect x="792" y="216" width="120" height="100" rx="4" fill="#FFFFFF" stroke="#E5E7EB"/>
+    <rect x="920" y="216" width="120" height="100" rx="4" fill="#FFFFFF" stroke="#E5E7EB"/>
+    <rect x="1048" y="216" width="120" height="100" rx="4" fill="#FFFFFF" stroke="#E5E7EB"/>
+
+    <!-- Menu items in cells -->
+    <rect x="288" y="232" width="104" height="24" rx="4" fill="#DCFCE7"/>
+    <rect x="288" y="264" width="104" height="24" rx="4" fill="#FEF3C7"/>
+    <rect x="416" y="232" width="104" height="24" rx="4" fill="#DBEAFE"/>
+    <rect x="416" y="264" width="104" height="24" rx="4" fill="#DCFCE7"/>
+    <rect x="544" y="232" width="104" height="24" rx="4" fill="#FEF3C7"/>
+    <rect x="672" y="232" width="104" height="24" rx="4" fill="#DCFCE7"/>
+    <rect x="672" y="264" width="104" height="24" rx="4" fill="#DBEAFE"/>
+    <rect x="800" y="232" width="104" height="24" rx="4" fill="#FEF3C7"/>
+    <rect x="928" y="232" width="104" height="24" rx="4" fill="#DCFCE7"/>
+
+    <!-- Day cells row 2 -->
+    <rect x="280" y="324" width="120" height="100" rx="4" fill="#FFFFFF" stroke="#E5E7EB"/>
+    <rect x="408" y="324" width="120" height="100" rx="4" fill="#FFFFFF" stroke="#E5E7EB"/>
+    <rect x="536" y="324" width="120" height="100" rx="4" fill="#FFFFFF" stroke="#E5E7EB"/>
+    <rect x="664" y="324" width="120" height="100" rx="4" fill="#FFFFFF" stroke="#E5E7EB"/>
+    <rect x="792" y="324" width="120" height="100" rx="4" fill="#FFFFFF" stroke="#E5E7EB"/>
+    <rect x="920" y="324" width="120" height="100" rx="4" fill="#FFFFFF" stroke="#E5E7EB"/>
+    <rect x="1048" y="324" width="120" height="100" rx="4" fill="#FFFFFF" stroke="#E5E7EB"/>
+
+    <!-- More menu items -->
+    <rect x="288" y="340" width="104" height="24" rx="4" fill="#DBEAFE"/>
+    <rect x="416" y="340" width="104" height="24" rx="4" fill="#DCFCE7"/>
+    <rect x="544" y="340" width="104" height="24" rx="4" fill="#DCFCE7"/>
+    <rect x="544" y="372" width="104" height="24" rx="4" fill="#FEF3C7"/>
+    <rect x="672" y="340" width="104" height="24" rx="4" fill="#DBEAFE"/>
+    <rect x="800" y="340" width="104" height="24" rx="4" fill="#DCFCE7"/>
+    <rect x="928" y="340" width="104" height="24" rx="4" fill="#FEF3C7"/>
+    <rect x="1056" y="340" width="104" height="24" rx="4" fill="#DCFCE7"/>
+  </g>
+
+  <!-- Action buttons -->
+  <rect x="1048" y="104" width="120" height="36" rx="6" fill="#059669"/>
+</svg>
