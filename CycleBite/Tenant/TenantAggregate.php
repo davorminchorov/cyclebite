@@ -25,6 +25,7 @@ class TenantAggregate extends AggregateRoot
     private array $mealPeriods = [];
 
     private bool $isArchived = false;
+    private bool $onboardingCompleted = false;
 
     /**
      * Register a new tenant.
@@ -113,6 +114,29 @@ class TenantAggregate extends AggregateRoot
     }
 
     /**
+     * Complete the onboarding process for this tenant.
+     */
+    public function completeOnboarding(string $completedBy): void
+    {
+        $this->assertNotArchived();
+        $this->assertOnboardingNotCompleted();
+
+        $this->recordThat(new OnboardingCompleted(
+            tenantId: $this->aggregateRootId()->toString(),
+            completedBy: $completedBy,
+            completedAt: CarbonImmutable::now()->toIso8601String(),
+        ));
+    }
+
+    /**
+     * Check if onboarding has been completed.
+     */
+    public function isOnboardingCompleted(): bool
+    {
+        return $this->onboardingCompleted;
+    }
+
+    /**
      * Apply TenantRegistered event.
      */
     protected function applyTenantRegistered(TenantRegistered $event): void
@@ -163,6 +187,14 @@ class TenantAggregate extends AggregateRoot
     }
 
     /**
+     * Apply OnboardingCompleted event.
+     */
+    protected function applyOnboardingCompleted(OnboardingCompleted $event): void
+    {
+        $this->onboardingCompleted = true;
+    }
+
+    /**
      * Assert that the tenant is not archived.
      *
      * @throws \DomainException
@@ -183,6 +215,18 @@ class TenantAggregate extends AggregateRoot
     {
         if (! $this->isArchived) {
             throw new \DomainException('Tenant is not archived.');
+        }
+    }
+
+    /**
+     * Assert that onboarding has not been completed.
+     *
+     * @throws \DomainException
+     */
+    private function assertOnboardingNotCompleted(): void
+    {
+        if ($this->onboardingCompleted) {
+            throw new \DomainException('Onboarding has already been completed.');
         }
     }
 }

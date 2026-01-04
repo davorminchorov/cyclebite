@@ -61,6 +61,10 @@ use CycleBite\MenuPlanning\SubmitForReview\SubmitForReviewCommand;
 use CycleBite\MenuPlanning\SubmitForReview\SubmitForReviewHandler;
 use CycleBite\MenuPlanning\UpdateCycleMenu\UpdateCycleMenuCommand;
 use CycleBite\MenuPlanning\UpdateCycleMenu\UpdateCycleMenuHandler;
+use CycleBite\Onboarding\CompleteOnboarding\CompleteOnboardingCommand;
+use CycleBite\Onboarding\CompleteOnboarding\CompleteOnboardingHandler;
+use CycleBite\Onboarding\GetOnboardingProgress\GetOnboardingProgressHandler;
+use CycleBite\Onboarding\GetOnboardingProgress\GetOnboardingProgressQuery;
 use CycleBite\Tenant\ArchiveTenant\ArchiveTenantCommand;
 use CycleBite\Tenant\ArchiveTenant\ArchiveTenantHandler;
 use CycleBite\Tenant\ConfigureMealPeriods\ConfigureMealPeriodsCommand;
@@ -97,6 +101,7 @@ class SliceServiceProvider extends ServiceProvider
         'Identity',
         'Catalog',
         'MenuPlanning',
+        'Onboarding',
         'CustomerManagement',
         'Ordering',
         'Billing',
@@ -191,6 +196,11 @@ class SliceServiceProvider extends ServiceProvider
             $map->registerQueryHandler(GetCycleMenuDetailQuery::class, GetCycleMenuDetailHandler::class);
             $map->registerQueryHandler(GetApprovalQueueQuery::class, GetApprovalQueueHandler::class);
             $map->registerQueryHandler(GetPublishedMenuCalendarQuery::class, GetPublishedMenuCalendarHandler::class);
+
+            // Onboarding slice handlers
+            $map->registerCommandHandler(CompleteOnboardingCommand::class, CompleteOnboardingHandler::class);
+
+            $map->registerQueryHandler(GetOnboardingProgressQuery::class, GetOnboardingProgressHandler::class);
 
             return $map;
         });

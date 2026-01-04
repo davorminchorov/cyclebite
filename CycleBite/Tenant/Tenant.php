@@ -20,6 +20,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property string $locale
  * @property array|null $settings
  * @property string $billing_status
+ * @property \Carbon\Carbon|null $onboarding_completed_at
  * @property \Carbon\Carbon $created_at
  * @property \Carbon\Carbon $updated_at
  * @property \Carbon\Carbon|null $deleted_at
@@ -64,6 +65,7 @@ class Tenant extends Model
         'locale',
         'settings',
         'billing_status',
+        'onboarding_completed_at',
     ];
 
     /**
@@ -75,6 +77,7 @@ class Tenant extends Model
     {
         return [
             'settings' => 'array',
+            'onboarding_completed_at' => 'datetime',
             'created_at' => 'datetime',
             'updated_at' => 'datetime',
             'deleted_at' => 'datetime',
@@ -116,5 +119,21 @@ class Tenant extends Model
             'cutoff_hours_before' => 24,
             'timezone' => $this->timezone,
         ]);
+    }
+
+    /**
+     * Check if the tenant has completed onboarding.
+     */
+    public function hasCompletedOnboarding(): bool
+    {
+        return $this->onboarding_completed_at !== null;
+    }
+
+    /**
+     * Check if the tenant needs to complete onboarding.
+     */
+    public function needsOnboarding(): bool
+    {
+        return $this->onboarding_completed_at === null;
     }
 }

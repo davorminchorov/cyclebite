@@ -130,4 +130,21 @@ class TenantProjector extends Projector
             'updated_at' => CarbonImmutable::parse($event->reactivatedAt),
         ]);
     }
+
+    /**
+     * Apply OnboardingCompleted event - mark tenant onboarding as complete.
+     */
+    protected function applyOnboardingCompleted(OnboardingCompleted $event, Message $message): void
+    {
+        $tenant = Tenant::find($event->tenantId);
+
+        if ($tenant === null) {
+            return;
+        }
+
+        $tenant->update([
+            'onboarding_completed_at' => CarbonImmutable::parse($event->completedAt),
+            'updated_at' => CarbonImmutable::parse($event->completedAt),
+        ]);
+    }
 }
