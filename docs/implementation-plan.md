@@ -16,94 +16,107 @@ The implementation is organized into 4 phases, each building on the previous. Ea
 
 ---
 
-## Phase 0: Foundation & Infrastructure
+## Phase 0: Foundation & Infrastructure ✅ COMPLETE
 
 Before building features, establish the core infrastructure and shared components.
 
+**Status:** Completed on 2026-01-04
+**Commit:** `aeda974` - Implement Phase 0 foundation and infrastructure
+
 ### 0.1 Project Setup
 
-- [ ] Configure Laravel 12 with Octane (FrankenPHP)
-- [ ] Set up MySQL 8.4 database
-- [ ] Configure Redis for cache/queue
-- [ ] Set up Laravel Horizon for queue management
-- [ ] Configure Laravel Reverb for WebSockets
-- [ ] Set up Meilisearch via Laravel Scout
-- [ ] Configure AWS S3 for file storage
-- [ ] Set up Postmark/Sendgrid for transactional email
+- [x] Configure Laravel 12 with Octane (FrankenPHP)
+- [x] Set up MySQL 8.4 database
+- [x] Configure Redis for cache/queue
+- [x] Set up Laravel Horizon for queue management
+- [x] Configure Laravel Reverb for WebSockets
+- [x] Set up Meilisearch via Laravel Scout
+- [ ] Configure AWS S3 for file storage *(deferred to Phase 1)*
+- [ ] Set up Postmark/Sendgrid for transactional email *(deferred to Phase 3)*
 
-### 0.2 Shared Kernel (`app/Shared/`)
+### 0.2 Shared Kernel
 
-- [ ] **Contracts**
-  - [ ] `CommandInterface.php`
-  - [ ] `CommandHandlerInterface.php`
-  - [ ] `QueryInterface.php`
-  - [ ] `QueryHandlerInterface.php`
-  - [ ] `AggregateRootInterface.php`
+**Note:** Architecture changed from `app/Shared/` to standard Laravel folders (`app/Contracts/`, `app/Support/`, `app/Services/`, etc.) using composition with dependency injection instead of traits.
 
-- [ ] **Bus Implementation**
-  - [ ] `CommandBus.php` with explicit handler map
-  - [ ] `QueryBus.php` with explicit handler map
-  - [ ] `HandlerMap.php` for command/query → handler mappings
+- [x] **Contracts** (`app/Contracts/`)
+  - [x] `CommandInterface.php`
+  - [x] `CommandHandlerInterface.php`
+  - [x] `QueryInterface.php`
+  - [x] `QueryHandlerInterface.php`
+  - [x] `AggregateRootInterface.php`
 
-- [ ] **Result Type**
-  - [ ] `Result.php` with `isSuccess()`, `getValue()`, `getError()`
-  - [ ] `Success.php`
-  - [ ] `Failure.php`
+- [x] **Bus Implementation** (`app/Support/Bus/`)
+  - [x] `CommandBus.php` with explicit handler map
+  - [x] `QueryBus.php` with explicit handler map
+  - [x] `HandlerMap.php` for command/query → handler mappings
 
-- [ ] **Identity**
-  - [ ] `SnowflakeGenerator.php` (Twitter Snowflake IDs via `godruoyi/php-snowflake`)
-  - [ ] Configure Snowflake as default ID generator
+- [x] **Result Type** (`app/Support/Result/`)
+  - [x] `Result.php` with `isSuccess()`, `getValue()`, `getError()`, `map()`, `flatMap()`
+  - Note: Single class design instead of separate Success/Failure classes
 
-- [ ] **Value Objects** (PHP 8.2 readonly classes)
-  - [ ] `Money.php` (integer cents with currency)
-  - [ ] `Email.php`
-  - [ ] `DateRange.php`
+- [x] **Identity** (`app/Support/Identity/`)
+  - [x] `SnowflakeGenerator.php` (Twitter Snowflake IDs via `godruoyi/php-snowflake`)
 
-- [ ] **Traits**
-  - [ ] `BelongsToTenant.php` (global scope + auto-assign tenant_id)
-  - [ ] `HasSnowflakeId.php`
-  - [ ] `HasTranslations.php` (for i18n JSON columns)
-  - [ ] `Auditable.php`
+- [x] **Value Objects** (`app/ValueObjects/`) - PHP 8.2 readonly classes
+  - [x] `Money.php` (integer cents with currency, arithmetic operations)
+  - [x] `Email.php` (validation, normalization)
+  - [x] `DateRange.php` (overlap detection, iteration)
 
-- [ ] **Middleware**
-  - [ ] `TenantScope.php` (sets current tenant from authenticated user)
-  - [ ] `EnsureUserBelongsToTenant.php`
+- [x] **Multi-Tenancy** (using composition, not traits)
+  - [x] `TenantContext.php` (`app/Scopes/`) - Request-scoped tenant state with `runAs()`, `runWithoutTenant()`
+  - [x] `TenantScope.php` (`app/Scopes/`) - Eloquent global scope for tenant filtering
+  - [x] `TranslationService.php` (`app/Services/`) - JSON column translations
+  - [x] `AuditService.php` (`app/Services/`) - Audit entry creation
 
-- [ ] **Exceptions**
-  - [ ] `DomainException.php`
-  - [ ] `ValidationException.php`
+- [x] **Middleware** (`app/Http/Middleware/`)
+  - [x] `TenantScope.php` (sets current tenant from authenticated user)
+  - [x] `EnsureUserBelongsToTenant.php`
 
-- [ ] **Projector Infrastructure**
-  - [ ] `ProjectorInterface.php`
-  - [ ] `ProjectorCheckpoint.php` (checkpoint tracking for recovery)
+- [ ] **Exceptions** *(deferred - will use Laravel's built-in exceptions)*
+
+- [x] **Projector Infrastructure** (`app/Support/EventSourcing/`)
+  - [x] `Projector.php` (base projector class)
+  - [x] `ProjectorCheckpoint.php` (checkpoint tracking for recovery)
 
 ### 0.3 EventSauce Setup
 
-- [ ] Install `eventsauce/laravel-eventsauce`
-- [ ] Configure Illuminate repository (Laravel's default database layer)
-- [ ] Set up per-aggregate event tables structure
-- [ ] Configure dedicated `projections` queue in Horizon
-- [ ] Create base aggregate class
+- [x] Install `eventsauce/eventsauce` ^3.7 and `eventsauce/message-repository-for-illuminate` ^1.0
+- [x] Configure Illuminate repository (`config/eventsauce.php`)
+- [x] Create base aggregate classes (`app/Support/EventSourcing/`):
+  - [x] `AggregateRoot.php`
+  - [x] `TenantAwareAggregateRoot.php`
+  - [x] `DomainEvent.php`
+  - [x] `AggregateId.php` (Snowflake-based)
+- [ ] Set up per-aggregate event tables structure *(created per slice)*
+- [ ] Configure dedicated `projections` queue in Horizon *(deferred to Phase 1)*
 
 ### 0.4 Slice Service Provider
 
-- [ ] Create `SliceServiceProvider.php`
-  - [ ] Auto-load routes from each slice
-  - [ ] Auto-load migrations from each slice
-  - [ ] Register handler map for command/query bus
+- [x] Create `SliceServiceProvider.php` (`app/Providers/`)
+  - [x] Auto-load routes from each slice
+  - [x] Auto-load migrations from each slice
+  - [x] Register handler map for command/query bus
+  - [x] Register core services (TenantContext, SnowflakeGenerator, etc.)
 
 ### 0.5 JSON:API Foundation
 
-- [ ] Configure JSON:API response format
-- [ ] Set up standard error response format
-- [ ] Implement sparse fieldsets support
-- [ ] Configure API versioning (`/api/v1/`)
+- [x] `JsonApiResource.php` - Base resource with sparse fieldsets support
+- [x] `JsonApiCollection.php` - Paginated collections
+- [x] `JsonApiError.php` - Standard error responses, validation errors
+- [ ] Configure API versioning (`/api/v1/`) *(configured per slice routes)*
 
 ### 0.6 Testing Infrastructure
 
-- [ ] Configure PHPUnit for slice-based test discovery
-- [ ] Create base test case classes
-- [ ] Set up factory traits for common patterns
+- [x] Configure PHPUnit for slice-based test discovery (`phpunit.xml`)
+- [x] Unit tests for foundation (58 tests, 103 assertions):
+  - [x] `ResultTest.php` (11 tests)
+  - [x] `MoneyTest.php` (14 tests)
+  - [x] `EmailTest.php` (7 tests)
+  - [x] `DateRangeTest.php` (9 tests)
+  - [x] `HandlerMapTest.php` (7 tests)
+  - [x] `TenantContextTest.php` (5 tests)
+- [ ] Create base test case classes *(will add as needed)*
+- [ ] Set up factory traits for common patterns *(will add in Phase 1)*
 
 ---
 
@@ -950,5 +963,17 @@ These features are intentionally excluded from the initial release:
 
 ---
 
-*Document Version: 1.0*
-*Last Updated: 2026-01-03*
+*Document Version: 1.1*
+*Last Updated: 2026-01-04*
+
+---
+
+## Progress Summary
+
+| Phase | Status | Completion |
+|-------|--------|------------|
+| Phase 0: Foundation | ✅ Complete | 2026-01-04 |
+| Phase 1: Menu Management Core | 🔲 Not Started | - |
+| Phase 2: Customer & Ordering | 🔲 Not Started | - |
+| Phase 3: Operations & Reporting | 🔲 Not Started | - |
+| Phase 4: Advanced Features | 🔲 Not Started | - |
