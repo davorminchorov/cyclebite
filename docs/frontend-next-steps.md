@@ -8,18 +8,18 @@ This document outlines what remains to be implemented in the CycleBite frontend,
 
 ### Completed
 
-| Area | Status | Notes |
-|------|--------|-------|
-| Marketing Site | Complete | Homepage, Features, Pricing, About, Contact |
-| Authentication | Complete | Login, Register, Forgot Password, Logout |
-| Route Protection | Complete | Middleware protecting /app/* and /portal/* |
-| UI Component Library | Complete | Button, Input, Card, Badge, Modal, Select, Toast |
-| Form Components | Complete | FormField, FormLabel, FormError, FormSelect, PriceInput |
-| Feedback Components | Complete | LoadingSpinner, SkeletonLoader, ErrorBoundary, EmptyState |
-| API Client | Complete | JSON:API fetch wrapper with error handling |
-| State Management | Complete | Zustand stores (UI, notifications, realtime) |
-| Real-time Infrastructure | Complete | Laravel Echo + Pusher configured |
-| Catalog Hooks | Partial | useRecipes, useCategories hooks exist |
+| Area                     | Status   | Notes                                                     |
+|--------------------------|----------|-----------------------------------------------------------|
+| Marketing Site           | Complete | Homepage, Features, Pricing, About, Contact               |
+| Authentication           | Complete | Login, Register, Forgot Password, Logout                  |
+| Route Protection         | Complete | Middleware protecting /app/* and /portal/*                |
+| UI Component Library     | Complete | Button, Input, Card, Badge, Modal, Select, Toast          |
+| Form Components          | Complete | FormField, FormLabel, FormError, FormSelect, PriceInput   |
+| Feedback Components      | Complete | LoadingSpinner, SkeletonLoader, ErrorBoundary, EmptyState |
+| API Client               | Complete | JSON:API fetch wrapper with error handling                |
+| State Management         | Complete | Zustand stores (UI, notifications, realtime)              |
+| Real-time Infrastructure | Complete | Laravel Echo + Pusher configured                          |
+| Catalog Hooks            | Partial  | useRecipes, useCategories hooks exist                     |
 
 ### Not Started (Scaffolded Only)
 
@@ -219,23 +219,23 @@ frontend/src/features/catalog/components/ModifierOptionForm.tsx
 
 ### 2.5 Checklist
 
-- [ ] Create category types and schemas
-- [ ] Build CategoryList component
-- [ ] Build CategoryForm component
-- [ ] Build CategoryCard component
-- [ ] Create categories page
-- [ ] Build RecipeList component
-- [ ] Build RecipeCard component
-- [ ] Build RecipeFilters component
-- [ ] Build RecipeSearch component
-- [ ] Create recipes list page
-- [ ] Build RecipeForm component
+- [x] Create category types and schemas
+- [x] Build CategoryList component
+- [x] Build CategoryForm component
+- [x] Build CategoryCard component
+- [x] Create categories page
+- [x] Build RecipeList component
+- [x] Build RecipeCard component
+- [x] Build RecipeFilters component
+- [x] Build RecipeSearch component
+- [x] Create recipes list page
+- [x] Build RecipeForm component
 - [ ] Build RecipeImageUpload component
-- [ ] Build NutritionalDataForm component
-- [ ] Build AllergenSelector component
-- [ ] Build DietaryTagSelector component
-- [ ] Create recipe detail/edit page
-- [ ] Create new recipe page
+- [x] Build NutritionalDataForm component
+- [x] Build AllergenSelector component
+- [x] Build DietaryTagSelector component
+- [x] Create recipe detail/edit page
+- [x] Create new recipe page
 - [ ] Build ModifierEditor component
 - [ ] Build ModifierGroupForm component
 - [ ] Build ModifierOptionForm component
@@ -350,29 +350,29 @@ frontend/src/features/menu-planning/components/MenuActions.tsx
 
 ### 3.6 Checklist
 
-- [ ] Create meal period settings page
-- [ ] Build MealPeriodList component
-- [ ] Build MealPeriodForm component
-- [ ] Create menu types and schemas
-- [ ] Create menus API
-- [ ] Create useMenus hook
-- [ ] Build MenuList component
-- [ ] Build MenuCard component
-- [ ] Build MenuStatusBadge component
-- [ ] Create menus list page
-- [ ] Build MenuBuilder wizard
-- [ ] Build wizard step components
-- [ ] Build MenuDayCard component
-- [ ] Build RecipeAssignment component
+- [x] Create meal period settings page
+- [x] Build MealPeriodList component
+- [ ] Build MealPeriodForm component (integrated into MealPeriodList)
+- [x] Create menu types and schemas
+- [x] Create menus API
+- [x] Create useMenus hook
+- [x] Build MenuList component
+- [x] Build MenuCard component
+- [x] Build MenuStatusBadge component
+- [x] Create menus list page
+- [x] Build MenuBuilder wizard
+- [x] Build wizard step components (Step1-4)
+- [x] Build MenuDayCard component (part of wizard)
+- [x] Build RecipeAssignment component (part of wizard)
 - [ ] Build MenuCalendar component
-- [ ] Create new menu page
+- [x] Create new menu page
 - [ ] Create edit menu page
-- [ ] Build ApprovalQueue component
-- [ ] Build ApprovalCard component
-- [ ] Create approvals page
-- [ ] Build MenuDetail component
-- [ ] Build MenuActions component
-- [ ] Create menu detail page
+- [x] Build ApprovalQueue component
+- [x] Build ApprovalCard component (integrated into ApprovalQueue)
+- [x] Create approvals page
+- [x] Build MenuDetail component
+- [x] Build MenuActions component (integrated into MenuDetail)
+- [x] Create menu detail page
 - [ ] Test wizard flow
 - [ ] Test approval workflow
 - [ ] Test real-time approval updates
