@@ -5,6 +5,7 @@ declare(strict_types=1);
 use CycleBite\Identity\AcceptInvitation\AcceptInvitationController;
 use CycleBite\Identity\AssignRole\AssignRoleController;
 use CycleBite\Identity\DeactivateUser\DeactivateUserController;
+use CycleBite\Identity\GetCurrentUser\GetCurrentUserController;
 use CycleBite\Identity\GetStaffDirectory\GetStaffDirectoryController;
 use CycleBite\Identity\GetUserPermissions\GetUserPermissionsController;
 use CycleBite\Identity\InviteStaffMember\InviteStaffMemberController;
@@ -38,6 +39,10 @@ Route::prefix('api/v1')->group(function () {
 
     // Authenticated routes
     Route::middleware('auth:sanctum')->group(function () {
+        // Current user info
+        Route::get('/auth/me', GetCurrentUserController::class)
+            ->name('auth.me');
+
         // Token management
         Route::post('/auth/logout', LogoutController::class)
             ->name('auth.logout');

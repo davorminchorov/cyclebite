@@ -12,6 +12,8 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        $middleware->statefulApi();
+
         $middleware->alias([
             'tenant' => \App\Http\Middleware\TenantScope::class,
             'tenant.ensure' => \App\Http\Middleware\EnsureUserBelongsToTenant::class,

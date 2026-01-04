@@ -17,6 +17,8 @@ use CycleBite\Identity\AssignRole\AssignRoleCommand;
 use CycleBite\Identity\AssignRole\AssignRoleHandler;
 use CycleBite\Identity\DeactivateUser\DeactivateUserCommand;
 use CycleBite\Identity\DeactivateUser\DeactivateUserHandler;
+use CycleBite\Identity\GetCurrentUser\GetCurrentUserHandler;
+use CycleBite\Identity\GetCurrentUser\GetCurrentUserQuery;
 use CycleBite\Identity\GetStaffDirectory\GetStaffDirectoryHandler;
 use CycleBite\Identity\GetStaffDirectory\GetStaffDirectoryQuery;
 use CycleBite\Identity\GetUserPermissions\GetUserPermissionsHandler;
@@ -274,6 +276,7 @@ class SliceServiceProvider extends ServiceProvider
             $map->registerCommandHandler(AssignRoleCommand::class, AssignRoleHandler::class);
             $map->registerCommandHandler(DeactivateUserCommand::class, DeactivateUserHandler::class);
 
+            $map->registerQueryHandler(GetCurrentUserQuery::class, GetCurrentUserHandler::class);
             $map->registerQueryHandler(GetStaffDirectoryQuery::class, GetStaffDirectoryHandler::class);
             $map->registerQueryHandler(GetUserPermissionsQuery::class, GetUserPermissionsHandler::class);
 
