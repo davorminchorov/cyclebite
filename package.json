@@ -4,7 +4,14 @@
     "type": "module",
     "scripts": {
         "build": "vite build",
-        "dev": "vite"
+        "dev": "vite",
+        "frontend:dev": "cd frontend && pnpm dev",
+        "frontend:build": "cd frontend && pnpm build",
+        "frontend:test": "cd frontend && pnpm test",
+        "frontend:lint": "cd frontend && pnpm lint",
+        "frontend:type-check": "cd frontend && pnpm type-check",
+        "dev:all": "concurrently \"php artisan serve\" \"cd frontend && pnpm dev\"",
+        "test:all": "php artisan test && cd frontend && pnpm test run"
     },
     "devDependencies": {
         "@tailwindcss/vite": "^4.0.0",
