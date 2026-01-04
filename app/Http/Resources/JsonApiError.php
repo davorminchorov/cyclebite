@@ -13,6 +13,44 @@ use Illuminate\Http\JsonResponse;
  */
 class JsonApiError
 {
+    private string $message;
+
+    private int $statusCode;
+
+    public function __construct(string $message, int $statusCode = 422)
+    {
+        $this->message = $message;
+        $this->statusCode = $statusCode;
+    }
+
+    /**
+     * Create an error instance from a message.
+     */
+    public static function fromMessage(string $message): self
+    {
+        return new self($message);
+    }
+
+    /**
+     * Convert the error to a response.
+     */
+    public function toResponse(): JsonResponse
+    {
+        return response()->json(
+            [
+                'errors' => [
+                    [
+                        'status' => (string) $this->statusCode,
+                        'title' => 'Error',
+                        'detail' => $this->message,
+                    ],
+                ],
+            ],
+            $this->statusCode,
+            ['Content-Type' => 'application/vnd.api+json']
+        );
+    }
+
     /**
      * Create a validation error response.
      *

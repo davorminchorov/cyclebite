@@ -67,6 +67,34 @@ use CycleBite\Onboarding\GetOnboardingProgress\GetOnboardingProgressHandler;
 use CycleBite\Onboarding\GetOnboardingProgress\GetOnboardingProgressQuery;
 use CycleBite\CustomerManagement\AddAllergen\AddAllergenCommand;
 use CycleBite\CustomerManagement\AddAllergen\AddAllergenHandler;
+use CycleBite\Ordering\ApproveModification\ApproveModificationCommand;
+use CycleBite\Ordering\ApproveModification\ApproveModificationHandler;
+use CycleBite\Ordering\CancelOrder\CancelOrderCommand;
+use CycleBite\Ordering\CancelOrder\CancelOrderHandler;
+use CycleBite\Ordering\CompleteOrder\CompleteOrderCommand;
+use CycleBite\Ordering\CompleteOrder\CompleteOrderHandler;
+use CycleBite\Ordering\ConfirmOrder\ConfirmOrderCommand;
+use CycleBite\Ordering\ConfirmOrder\ConfirmOrderHandler;
+use CycleBite\Ordering\GetActiveOrders\GetActiveOrdersHandler;
+use CycleBite\Ordering\GetActiveOrders\GetActiveOrdersQuery;
+use CycleBite\Ordering\GetCustomerOrderHistory\GetCustomerOrderHistoryHandler;
+use CycleBite\Ordering\GetCustomerOrderHistory\GetCustomerOrderHistoryQuery;
+use CycleBite\Ordering\GetKitchenDisplay\GetKitchenDisplayHandler;
+use CycleBite\Ordering\GetKitchenDisplay\GetKitchenDisplayQuery;
+use CycleBite\Ordering\GetOrderDetail\GetOrderDetailHandler;
+use CycleBite\Ordering\GetOrderDetail\GetOrderDetailQuery;
+use CycleBite\Ordering\MarkDelivered\MarkDeliveredCommand;
+use CycleBite\Ordering\MarkDelivered\MarkDeliveredHandler;
+use CycleBite\Ordering\MarkReady\MarkReadyCommand;
+use CycleBite\Ordering\MarkReady\MarkReadyHandler;
+use CycleBite\Ordering\PlaceOrder\PlaceOrderCommand;
+use CycleBite\Ordering\PlaceOrder\PlaceOrderHandler;
+use CycleBite\Ordering\RejectModification\RejectModificationCommand;
+use CycleBite\Ordering\RejectModification\RejectModificationHandler;
+use CycleBite\Ordering\RequestOrderModification\RequestOrderModificationCommand;
+use CycleBite\Ordering\RequestOrderModification\RequestOrderModificationHandler;
+use CycleBite\Ordering\StartPreparation\StartPreparationCommand;
+use CycleBite\Ordering\StartPreparation\StartPreparationHandler;
 use CycleBite\CustomerManagement\AddDietaryPattern\AddDietaryPatternCommand;
 use CycleBite\CustomerManagement\AddDietaryPattern\AddDietaryPatternHandler;
 use CycleBite\CustomerManagement\CreateCustomer\CreateCustomerCommand;
@@ -249,6 +277,23 @@ class SliceServiceProvider extends ServiceProvider
             $map->registerQueryHandler(GetCustomerProfileQuery::class, GetCustomerProfileHandler::class);
             $map->registerQueryHandler(GetCustomerDietaryProfileQuery::class, GetCustomerDietaryProfileHandler::class);
             $map->registerQueryHandler(GetCustomerMenuViewQuery::class, GetCustomerMenuViewHandler::class);
+
+            // Ordering slice handlers
+            $map->registerCommandHandler(PlaceOrderCommand::class, PlaceOrderHandler::class);
+            $map->registerCommandHandler(ConfirmOrderCommand::class, ConfirmOrderHandler::class);
+            $map->registerCommandHandler(StartPreparationCommand::class, StartPreparationHandler::class);
+            $map->registerCommandHandler(MarkReadyCommand::class, MarkReadyHandler::class);
+            $map->registerCommandHandler(MarkDeliveredCommand::class, MarkDeliveredHandler::class);
+            $map->registerCommandHandler(CompleteOrderCommand::class, CompleteOrderHandler::class);
+            $map->registerCommandHandler(CancelOrderCommand::class, CancelOrderHandler::class);
+            $map->registerCommandHandler(RequestOrderModificationCommand::class, RequestOrderModificationHandler::class);
+            $map->registerCommandHandler(ApproveModificationCommand::class, ApproveModificationHandler::class);
+            $map->registerCommandHandler(RejectModificationCommand::class, RejectModificationHandler::class);
+
+            $map->registerQueryHandler(GetOrderDetailQuery::class, GetOrderDetailHandler::class);
+            $map->registerQueryHandler(GetActiveOrdersQuery::class, GetActiveOrdersHandler::class);
+            $map->registerQueryHandler(GetCustomerOrderHistoryQuery::class, GetCustomerOrderHistoryHandler::class);
+            $map->registerQueryHandler(GetKitchenDisplayQuery::class, GetKitchenDisplayHandler::class);
 
             return $map;
         });

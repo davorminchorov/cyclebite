@@ -31,4 +31,12 @@ class QueryBus
 
         return $handler->handle($query);
     }
+
+    /**
+     * Alias for ask() method for consistency with CommandBus.
+     */
+    public function dispatch(QueryInterface $query): mixed
+    {
+        return $this->ask($query);
+    }
 }

@@ -12,12 +12,41 @@ use Illuminate\Http\Resources\Json\ResourceCollection;
  *
  * Formats collections according to JSON:API specification.
  */
-abstract class JsonApiCollection extends ResourceCollection
+class JsonApiCollection extends ResourceCollection
 {
+    /**
+     * The resource class to use for each item.
+     */
+    protected ?string $resourceClass = null;
+
+    /**
+     * The resource type name.
+     */
+    protected string $type = 'items';
+
+    /**
+     * Create a new collection with the given resource class.
+     *
+     * @param mixed $resource
+     * @param string $resourceClass
+     */
+    public static function collect($resource, string $resourceClass): self
+    {
+        $collection = new self([]);
+        $collection->resourceClass = $resourceClass;
+        $collection->collects = $resourceClass;
+        $collection->resource = $collection->collectResource($resource);
+
+        return $collection;
+    }
+
     /**
      * The resource type for this collection.
      */
-    abstract protected function resourceType(): string;
+    protected function resourceType(): string
+    {
+        return $this->type;
+    }
 
     /**
      * Transform the resource collection into a JSON:API compliant array.
