@@ -95,6 +95,26 @@ use CycleBite\Ordering\RequestOrderModification\RequestOrderModificationCommand;
 use CycleBite\Ordering\RequestOrderModification\RequestOrderModificationHandler;
 use CycleBite\Ordering\StartPreparation\StartPreparationCommand;
 use CycleBite\Ordering\StartPreparation\StartPreparationHandler;
+use CycleBite\Billing\AmendInvoice\AmendInvoiceCommand;
+use CycleBite\Billing\AmendInvoice\AmendInvoiceHandler;
+use CycleBite\Billing\CancelInvoice\CancelInvoiceCommand;
+use CycleBite\Billing\CancelInvoice\CancelInvoiceHandler;
+use CycleBite\Billing\GenerateInvoice\GenerateInvoiceCommand;
+use CycleBite\Billing\GenerateInvoice\GenerateInvoiceHandler;
+use CycleBite\Billing\GetInvoiceDetail\GetInvoiceDetailHandler;
+use CycleBite\Billing\GetInvoiceDetail\GetInvoiceDetailQuery;
+use CycleBite\Billing\GetInvoiceList\GetInvoiceListHandler;
+use CycleBite\Billing\GetInvoiceList\GetInvoiceListQuery;
+use CycleBite\Billing\GetOutstandingInvoices\GetOutstandingInvoicesHandler;
+use CycleBite\Billing\GetOutstandingInvoices\GetOutstandingInvoicesQuery;
+use CycleBite\Billing\GetPaymentHistory\GetPaymentHistoryHandler;
+use CycleBite\Billing\GetPaymentHistory\GetPaymentHistoryQuery;
+use CycleBite\Billing\MarkOverdue\MarkOverdueCommand;
+use CycleBite\Billing\MarkOverdue\MarkOverdueHandler;
+use CycleBite\Billing\RecordPayment\RecordPaymentCommand;
+use CycleBite\Billing\RecordPayment\RecordPaymentHandler;
+use CycleBite\Billing\SendInvoice\SendInvoiceCommand;
+use CycleBite\Billing\SendInvoice\SendInvoiceHandler;
 use CycleBite\CustomerManagement\AddDietaryPattern\AddDietaryPatternCommand;
 use CycleBite\CustomerManagement\AddDietaryPattern\AddDietaryPatternHandler;
 use CycleBite\CustomerManagement\CreateCustomer\CreateCustomerCommand;
@@ -294,6 +314,19 @@ class SliceServiceProvider extends ServiceProvider
             $map->registerQueryHandler(GetActiveOrdersQuery::class, GetActiveOrdersHandler::class);
             $map->registerQueryHandler(GetCustomerOrderHistoryQuery::class, GetCustomerOrderHistoryHandler::class);
             $map->registerQueryHandler(GetKitchenDisplayQuery::class, GetKitchenDisplayHandler::class);
+
+            // Billing slice handlers
+            $map->registerCommandHandler(GenerateInvoiceCommand::class, GenerateInvoiceHandler::class);
+            $map->registerCommandHandler(SendInvoiceCommand::class, SendInvoiceHandler::class);
+            $map->registerCommandHandler(RecordPaymentCommand::class, RecordPaymentHandler::class);
+            $map->registerCommandHandler(MarkOverdueCommand::class, MarkOverdueHandler::class);
+            $map->registerCommandHandler(CancelInvoiceCommand::class, CancelInvoiceHandler::class);
+            $map->registerCommandHandler(AmendInvoiceCommand::class, AmendInvoiceHandler::class);
+
+            $map->registerQueryHandler(GetInvoiceListQuery::class, GetInvoiceListHandler::class);
+            $map->registerQueryHandler(GetInvoiceDetailQuery::class, GetInvoiceDetailHandler::class);
+            $map->registerQueryHandler(GetOutstandingInvoicesQuery::class, GetOutstandingInvoicesHandler::class);
+            $map->registerQueryHandler(GetPaymentHistoryQuery::class, GetPaymentHistoryHandler::class);
 
             return $map;
         });

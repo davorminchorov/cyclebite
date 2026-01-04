@@ -12,7 +12,7 @@ use EventSauce\EventSourcing\AggregateRootId;
  */
 readonly class AggregateId implements AggregateRootId
 {
-    private function __construct(
+    protected function __construct(
         private string $id,
     ) {
     }
@@ -20,11 +20,11 @@ readonly class AggregateId implements AggregateRootId
     /**
      * Create a new aggregate ID.
      */
-    public static function create(): self
+    public static function create(): static
     {
         $generator = app(SnowflakeGenerator::class);
 
-        return new self($generator->generate());
+        return new static($generator->generate());
     }
 
     /**
@@ -32,7 +32,7 @@ readonly class AggregateId implements AggregateRootId
      */
     public static function fromString(string $aggregateRootId): static
     {
-        return new self($aggregateRootId);
+        return new static($aggregateRootId);
     }
 
     /**
