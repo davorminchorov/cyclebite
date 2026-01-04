@@ -11,6 +11,7 @@ use CycleBite\Identity\InviteStaffMember\InviteStaffMemberController;
 use CycleBite\Identity\Login\LoginController;
 use CycleBite\Identity\Logout\LogoutController;
 use CycleBite\Identity\RefreshToken\RefreshTokenController;
+use CycleBite\Identity\Register\RegisterController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -24,6 +25,10 @@ use Illuminate\Support\Facades\Route;
 
 Route::prefix('api/v1')->group(function () {
     // Public authentication routes
+    Route::post('/auth/register', RegisterController::class)
+        ->middleware('throttle:5,1')
+        ->name('auth.register');
+
     Route::post('/auth/login', LoginController::class)
         ->middleware('throttle:5,1')
         ->name('auth.login');

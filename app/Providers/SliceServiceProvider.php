@@ -29,6 +29,8 @@ use CycleBite\Identity\Logout\LogoutCommand;
 use CycleBite\Identity\Logout\LogoutHandler;
 use CycleBite\Identity\RefreshToken\RefreshTokenCommand;
 use CycleBite\Identity\RefreshToken\RefreshTokenHandler;
+use CycleBite\Identity\Register\RegisterCommand;
+use CycleBite\Identity\Register\RegisterHandler;
 use CycleBite\MenuPlanning\AddMenuDay\AddMenuDayCommand;
 use CycleBite\MenuPlanning\AddMenuDay\AddMenuDayHandler;
 use CycleBite\MenuPlanning\ApproveMenu\ApproveMenuCommand;
@@ -263,6 +265,7 @@ class SliceServiceProvider extends ServiceProvider
             $map->registerQueryHandler(GetBillingOverviewQuery::class, GetBillingOverviewHandler::class);
 
             // Identity slice handlers
+            $map->registerCommandHandler(RegisterCommand::class, RegisterHandler::class);
             $map->registerCommandHandler(InviteStaffMemberCommand::class, InviteStaffMemberHandler::class);
             $map->registerCommandHandler(AcceptInvitationCommand::class, AcceptInvitationHandler::class);
             $map->registerCommandHandler(LoginCommand::class, LoginHandler::class);
