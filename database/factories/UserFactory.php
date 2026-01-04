@@ -119,8 +119,10 @@ class UserFactory extends Factory
     /**
      * Set the tenant for this user.
      */
-    public function forTenant(string $tenantId): static
+    public function forTenant(\CycleBite\Tenant\Tenant|string $tenant): static
     {
+        $tenantId = $tenant instanceof \CycleBite\Tenant\Tenant ? $tenant->id : $tenant;
+
         return $this->state(fn (array $attributes) => [
             'tenant_id' => $tenantId,
         ]);
