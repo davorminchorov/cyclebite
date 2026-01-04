@@ -22,305 +22,512 @@ Vertical slices solve this by:
 ### Core Principles
 
 1. **Feature-First Organization** - Code is organized by what it does, not what it is
-2. **Slice Independence** - Slices don't depend on other slices directly
-3. **Shared Kernel** - Cross-cutting concerns live in a shared module
-4. **CQRS Within Slices** - Commands and queries are separate within each slice
-5. **Event-Driven Communication** - Slices communicate via domain events
+2. **Flat Slice Structure** - Slices contain only feature folders, no type-based subfolders
+3. **Slice Independence** - Slices don't depend on other slices directly
+4. **Shared Kernel** - Cross-cutting concerns live in `app/` (Contracts, Support, etc.)
+5. **CQRS Within Slices** - Commands and queries are separate within each slice
+6. **Event-Driven Communication** - Slices communicate via domain events
+
+---
+
+## Slice Structure Rules
+
+### Rule 1: CycleBite Root Folder
+
+All slices live under `CycleBite/` in the project root (not under `app/`):
+
+```
+project-root/
+├── CycleBite/           # All slices live here
+│   ├── Tenant/
+│   ├── Identity/
+│   ├── Catalog/
+│   └── ...
+├── app/                 # Shared kernel, providers, middleware
+├── config/
+├── database/
+└── ...
+```
+
+### Rule 2: Flat Slice Structure
+
+Each slice is **flat** - it contains:
+- **Feature folders** for commands and queries (e.g., `RegisterTenant/`, `GetTenantDashboard/`)
+- **Files at slice root** for events, models, aggregates, projectors, enums, routes
+
+**DO NOT** create type-based subfolders like `Commands/`, `Queries/`, `Events/`, `Models/`.
+
+### Rule 3: Feature Folders Contain All Related Files
+
+Each feature folder contains everything needed for that feature:
+- Command/Query DTO
+- Handler
+- Form Request (for commands)
+- Controller
+- API Resource (for queries)
+- Test
 
 ---
 
 ## Directory Structure
 
 ```
-app/
-├── Slices/
-│   ├── Tenant/
-│   │   ├── Commands/
-│   │   │   ├── RegisterTenant/
-│   │   │   │   ├── RegisterTenantCommand.php
-│   │   │   │   ├── RegisterTenantHandler.php
-│   │   │   │   ├── RegisterTenantRequest.php
-│   │   │   │   └── RegisterTenantController.php
-│   │   │   └── ConfigureSettings/
-│   │   │       └── ...
-│   │   ├── Queries/
-│   │   │   ├── GetTenantDashboard/
-│   │   │   │   ├── GetTenantDashboardQuery.php
-│   │   │   │   ├── GetTenantDashboardHandler.php
-│   │   │   │   ├── TenantDashboardResource.php
-│   │   │   │   └── GetTenantDashboardController.php
-│   │   │   └── GetTenantSettings/
-│   │   │       └── ...
-│   │   ├── Events/
-│   │   │   ├── TenantRegistered.php
-│   │   │   └── TenantSettingsConfigured.php
-│   │   ├── Models/
-│   │   │   └── Tenant.php
-│   │   ├── Policies/
-│   │   │   └── TenantPolicy.php
-│   │   ├── Listeners/
-│   │   │   └── ...
-│   │   └── routes.php
-│   │
-│   ├── Identity/
-│   │   ├── Commands/
-│   │   │   ├── InviteStaffMember/
-│   │   │   ├── AcceptInvitation/
-│   │   │   ├── Login/
-│   │   │   ├── Logout/
-│   │   │   └── AssignRole/
-│   │   ├── Queries/
-│   │   │   ├── GetStaffDirectory/
-│   │   │   └── GetUserPermissions/
-│   │   ├── Events/
-│   │   ├── Models/
-│   │   │   └── User.php
-│   │   └── routes.php
-│   │
-│   ├── Catalog/
-│   │   ├── Commands/
-│   │   │   ├── CreateCategory/
-│   │   │   ├── CreateRecipe/
-│   │   │   ├── UpdateRecipe/
-│   │   │   ├── DuplicateRecipe/
-│   │   │   ├── CreateModifierGroup/
-│   │   │   └── AddModifier/
-│   │   ├── Queries/
-│   │   │   ├── SearchRecipes/
-│   │   │   ├── GetRecipeDetail/
-│   │   │   ├── GetCategoryList/                   # Flat list, not tree
-│   │   │   └── GetModifierConfiguration/
-│   │   ├── Aggregates/                            # Domain aggregates (event-sourced)
-│   │   │   ├── Recipe/
-│   │   │   │   └── RecipeAggregate.php
-│   │   │   └── Category/
-│   │   │       └── CategoryAggregate.php
-│   │   ├── Events/
-│   │   ├── ReadModels/                            # Eloquent models for queries only
-│   │   │   ├── Category.php
-│   │   │   ├── Recipe.php
-│   │   │   ├── ModifierGroup.php
-│   │   │   └── Modifier.php
-│   │   ├── Projectors/
-│   │   │   └── RecipeCatalogProjector.php
-│   │   ├── Migrations/                            # Per-slice migrations
-│   │   │   └── 2026_01_03_000001_create_recipes_table.php
-│   │   ├── Tests/                                 # Slice-level tests
-│   │   └── routes.php
-│   │
-│   ├── MenuPlanning/
-│   │   ├── Commands/
-│   │   │   ├── CreateCycleMenu/
-│   │   │   ├── AssignRecipeToSlot/
-│   │   │   ├── SubmitForReview/
-│   │   │   ├── ApproveMenu/
-│   │   │   ├── RejectMenu/
-│   │   │   ├── PublishMenu/
-│   │   │   ├── PauseMenu/
-│   │   │   └── ResumeMenu/
-│   │   ├── Queries/
-│   │   │   ├── GetMenuBuilder/
-│   │   │   ├── GetApprovalQueue/
-│   │   │   ├── GetPublishedMenuCalendar/
-│   │   │   └── GetMenuHistory/
-│   │   ├── Events/
-│   │   ├── Models/
-│   │   │   ├── CycleMenu.php
-│   │   │   ├── MenuDay.php
-│   │   │   ├── MenuItem.php
-│   │   │   └── MealPeriod.php
-│   │   ├── StateMachines/
-│   │   │   └── MenuStatusStateMachine.php
-│   │   └── routes.php
-│   │
-│   ├── CustomerManagement/
-│   │   ├── Commands/
-│   │   │   ├── CreateCustomer/
-│   │   │   ├── UpdateCustomer/
-│   │   │   ├── SetDietaryProfile/
-│   │   │   ├── TagCustomer/
-│   │   │   └── SelectCycleMenu/
-│   │   ├── Queries/
-│   │   │   ├── GetCustomerDirectory/
-│   │   │   ├── GetCustomerProfile/
-│   │   │   └── GetCustomerMenuView/
-│   │   ├── Events/
-│   │   ├── Models/
-│   │   │   ├── Customer.php
-│   │   │   └── DietaryProfile.php
-│   │   ├── ProcessManagers/
-│   │   │   └── DietaryConflictDetector.php
-│   │   └── routes.php
-│   │
-│   ├── Ordering/
-│   │   ├── Commands/
-│   │   │   ├── PlaceOrder/
-│   │   │   ├── RequestModification/
-│   │   │   ├── ApproveModification/
-│   │   │   ├── ConfirmOrder/
-│   │   │   ├── StartPreparation/
-│   │   │   ├── MarkReady/
-│   │   │   └── CompleteOrder/
-│   │   ├── Queries/
-│   │   │   ├── GetCustomerOrderHistory/
-│   │   │   ├── GetActiveOrders/
-│   │   │   ├── GetKitchenDisplay/
-│   │   │   └── GetOrderDetail/
-│   │   ├── Events/
-│   │   ├── Models/
-│   │   │   ├── Order.php
-│   │   │   └── OrderItem.php
-│   │   ├── StateMachines/
-│   │   │   └── OrderStatusStateMachine.php
-│   │   ├── ProcessManagers/
-│   │   │   └── OrderWindowEnforcer.php
-│   │   ├── Broadcasting/
-│   │   │   └── KitchenDisplayChannel.php
-│   │   └── routes.php
-│   │
-│   ├── Billing/
-│   │   ├── Commands/
-│   │   │   ├── GenerateInvoice/
-│   │   │   ├── SendInvoice/
-│   │   │   ├── RecordPayment/
-│   │   │   └── MarkOverdue/
-│   │   ├── Queries/
-│   │   │   ├── GetInvoiceList/
-│   │   │   ├── GetInvoiceDetail/
-│   │   │   └── GetOutstandingInvoices/
-│   │   ├── Events/
-│   │   ├── Models/
-│   │   │   └── Invoice.php
-│   │   ├── StateMachines/
-│   │   │   └── InvoiceStatusStateMachine.php
-│   │   └── routes.php
-│   │
-│   ├── Notifications/
-│   │   ├── Commands/
-│   │   │   └── SendNotification/
-│   │   ├── Queries/
-│   │   │   ├── GetNotificationCenter/
-│   │   │   └── GetCommunicationLog/
-│   │   ├── Events/
-│   │   ├── Models/
-│   │   │   └── CommunicationLog.php
-│   │   ├── Channels/
-│   │   │   ├── EmailChannel.php
-│   │   │   └── InAppChannel.php
-│   │   ├── Listeners/
-│   │   │   ├── OnMenuSubmittedForReview.php
-│   │   │   ├── OnMenuApproved.php
-│   │   │   ├── OnMenuPublished.php
-│   │   │   ├── OnOrderPlaced.php
-│   │   │   └── ...
-│   │   └── routes.php
-│   │
-│   ├── Auditing/
-│   │   ├── Queries/
-│   │   │   ├── GetAuditLog/
-│   │   │   └── GetUserActivityLog/
-│   │   ├── Models/
-│   │   │   └── AuditLog.php
-│   │   ├── Listeners/
-│   │   │   └── AuditEventSubscriber.php
-│   │   └── routes.php
-│   │
-│   ├── Reporting/
-│   │   ├── Queries/
-│   │   │   ├── GetDemandForecast/
-│   │   │   ├── GetMenuPerformance/
-│   │   │   ├── GetCustomerAnalytics/
-│   │   │   └── GetFinancialReports/
-│   │   ├── Projections/
-│   │   │   ├── DemandForecastProjection.php
-│   │   │   ├── MenuPerformanceProjection.php
-│   │   │   └── ...
-│   │   ├── Exports/
-│   │   │   ├── DemandForecastExport.php
-│   │   │   └── ...
-│   │   └── routes.php
-│   │
-│   └── Portal/
-│       ├── Commands/
-│       │   ├── PlacePortalOrder/
-│       │   ├── UpdateProfile/
-│       │   └── UpdateDietaryProfile/
-│       ├── Queries/
-│       │   ├── GetPortalMenus/
-│       │   ├── GetPortalOrders/
-│       │   └── GetPortalProfile/
-│       ├── Models/
-│       │   └── (uses Customer from CustomerManagement)
-│       └── routes.php
+CycleBite/
+├── Tenant/
+│   ├── RegisterTenant/                     # Feature folder
+│   │   ├── RegisterTenantCommand.php
+│   │   ├── RegisterTenantHandler.php
+│   │   ├── RegisterTenantRequest.php
+│   │   ├── RegisterTenantController.php
+│   │   └── RegisterTenantTest.php
+│   ├── ConfigureSettings/
+│   │   ├── ConfigureSettingsCommand.php
+│   │   ├── ConfigureSettingsHandler.php
+│   │   ├── ConfigureSettingsRequest.php
+│   │   └── ConfigureSettingsController.php
+│   ├── ConfigureMealPeriods/
+│   │   └── ...
+│   ├── ArchiveTenant/
+│   │   └── ...
+│   ├── ReactivateTenant/
+│   │   └── ...
+│   ├── GetTenantDashboard/                 # Query feature folder
+│   │   ├── GetTenantDashboardQuery.php
+│   │   ├── GetTenantDashboardHandler.php
+│   │   ├── TenantDashboardResource.php
+│   │   └── GetTenantDashboardController.php
+│   ├── GetTenantSettings/
+│   │   └── ...
+│   ├── GetBillingOverview/
+│   │   └── ...
+│   ├── Tenant.php                          # Model (at slice root)
+│   ├── TenantAggregate.php                 # Aggregate (at slice root)
+│   ├── TenantProjector.php                 # Projector (at slice root)
+│   ├── TenantRegistered.php                # Event (at slice root)
+│   ├── TenantSettingsConfigured.php        # Event (at slice root)
+│   ├── MealPeriodsConfigured.php           # Event (at slice root)
+│   ├── TenantArchived.php                  # Event (at slice root)
+│   ├── TenantReactivated.php               # Event (at slice root)
+│   ├── BillingStatus.php                   # Enum (at slice root)
+│   ├── TenantPolicy.php                    # Policy (at slice root)
+│   ├── TenantFactory.php                   # Factory (at slice root)
+│   └── routes.php                          # Slice routes
 │
-├── Shared/
-│   ├── Contracts/
-│   │   ├── CommandInterface.php
-│   │   ├── CommandHandlerInterface.php
-│   │   ├── QueryInterface.php
-│   │   ├── QueryHandlerInterface.php
-│   │   └── AggregateRootInterface.php
-│   ├── Bus/
-│   │   ├── CommandBus.php              # Explicit handler map registration
-│   │   ├── QueryBus.php                # Explicit handler map registration
-│   │   └── HandlerMap.php              # Command/Query → Handler mappings
-│   ├── Result/
-│   │   ├── Result.php                  # Custom Result type
-│   │   ├── Success.php
-│   │   └── Failure.php
-│   ├── Identity/
-│   │   └── SnowflakeGenerator.php      # Twitter Snowflake ID generation
-│   ├── Middleware/
-│   │   ├── TenantScope.php
-│   │   └── EnsureUserBelongsToTenant.php
-│   ├── Traits/
-│   │   ├── BelongsToTenant.php
-│   │   ├── HasTranslations.php
-│   │   ├── HasSnowflakeId.php
-│   │   └── Auditable.php
-│   ├── ValueObjects/                   # PHP 8.2 readonly classes
-│   │   ├── Money.php
-│   │   ├── DateRange.php
-│   │   └── Email.php
-│   ├── Projector/
-│   │   ├── ProjectorCheckpoint.php     # Checkpoint tracking for recovery
-│   │   └── ProjectorInterface.php
-│   └── Exceptions/
-│       ├── DomainException.php
-│       └── ValidationException.php
+├── Identity/
+│   ├── InviteStaffMember/
+│   │   ├── InviteStaffMemberCommand.php
+│   │   ├── InviteStaffMemberHandler.php
+│   │   ├── InviteStaffMemberRequest.php
+│   │   └── InviteStaffMemberController.php
+│   ├── AcceptInvitation/
+│   │   └── ...
+│   ├── Login/
+│   │   ├── LoginCommand.php
+│   │   ├── LoginHandler.php
+│   │   ├── LoginRequest.php
+│   │   └── LoginController.php
+│   ├── Logout/
+│   │   └── ...
+│   ├── RefreshToken/
+│   │   └── ...
+│   ├── AssignRole/
+│   │   └── ...
+│   ├── DeactivateUser/
+│   │   └── ...
+│   ├── GetStaffDirectory/
+│   │   └── ...
+│   ├── GetUserPermissions/
+│   │   └── ...
+│   ├── User.php                            # Model
+│   ├── UserAggregate.php                   # Aggregate
+│   ├── UserRole.php                        # Enum
+│   ├── StaffMemberInvited.php              # Event
+│   ├── StaffMemberRegistered.php           # Event
+│   ├── UserLoggedIn.php                    # Event
+│   ├── UserLoggedOut.php                   # Event
+│   ├── RoleAssigned.php                    # Event
+│   ├── UserDeactivated.php                 # Event
+│   ├── UserPolicy.php                      # Policy
+│   ├── UserFactory.php                     # Factory
+│   └── routes.php
 │
-└── Providers/
-    ├── SliceServiceProvider.php
-    └── EventServiceProvider.php
+├── Catalog/
+│   ├── CreateCategory/
+│   │   └── ...
+│   ├── UpdateCategory/
+│   │   └── ...
+│   ├── ReorderCategories/
+│   │   └── ...
+│   ├── DeleteCategory/
+│   │   └── ...
+│   ├── CreateRecipe/
+│   │   ├── CreateRecipeCommand.php
+│   │   ├── CreateRecipeHandler.php
+│   │   ├── CreateRecipeRequest.php
+│   │   ├── CreateRecipeController.php
+│   │   └── CreateRecipeTest.php
+│   ├── UpdateRecipe/
+│   │   └── ...
+│   ├── UploadRecipeImage/
+│   │   └── ...
+│   ├── SetNutritionalData/
+│   │   └── ...
+│   ├── TagAllergens/
+│   │   └── ...
+│   ├── TagDietaryPatterns/
+│   │   └── ...
+│   ├── DuplicateRecipe/
+│   │   └── ...
+│   ├── DeleteRecipe/
+│   │   └── ...
+│   ├── CreateModifierGroup/
+│   │   └── ...
+│   ├── AddModifier/
+│   │   └── ...
+│   ├── UpdateModifier/
+│   │   └── ...
+│   ├── ReorderModifiers/
+│   │   └── ...
+│   ├── RemoveModifier/
+│   │   └── ...
+│   ├── DeleteModifierGroup/
+│   │   └── ...
+│   ├── SearchRecipes/
+│   │   ├── SearchRecipesQuery.php
+│   │   ├── SearchRecipesHandler.php
+│   │   ├── RecipeSearchResource.php
+│   │   └── SearchRecipesController.php
+│   ├── GetRecipeDetail/
+│   │   └── ...
+│   ├── GetCategoryList/
+│   │   └── ...
+│   ├── GetModifierConfiguration/
+│   │   └── ...
+│   ├── Category.php                        # Model
+│   ├── Recipe.php                          # Model
+│   ├── ModifierGroup.php                   # Model
+│   ├── Modifier.php                        # Model
+│   ├── RecipeAggregate.php                 # Aggregate
+│   ├── CategoryAggregate.php               # Aggregate
+│   ├── RecipeCatalogProjector.php          # Projector
+│   ├── CategoryCreated.php                 # Event
+│   ├── CategoryUpdated.php                 # Event
+│   ├── CategoryDeleted.php                 # Event
+│   ├── RecipeCreated.php                   # Event
+│   ├── RecipeUpdated.php                   # Event
+│   ├── RecipeDuplicated.php                # Event
+│   ├── RecipeDeleted.php                   # Event
+│   ├── RecipeImageUploaded.php             # Event
+│   ├── NutritionalDataSet.php              # Event
+│   ├── AllergensTagged.php                 # Event
+│   ├── DietaryPatternsTagged.php           # Event
+│   ├── ModifierGroupCreated.php            # Event
+│   ├── ModifierAdded.php                   # Event
+│   ├── ModifierUpdated.php                 # Event
+│   ├── ModifiersReordered.php              # Event
+│   ├── ModifierRemoved.php                 # Event
+│   ├── ModifierGroupDeleted.php            # Event
+│   ├── CategoryFactory.php                 # Factory
+│   ├── RecipeFactory.php                   # Factory
+│   └── routes.php
+│
+├── MenuPlanning/
+│   ├── CreateCycleMenu/
+│   │   └── ...
+│   ├── SetCycleLength/
+│   │   └── ...
+│   ├── ConfigurePauseBehavior/
+│   │   └── ...
+│   ├── AddMenuDay/
+│   │   └── ...
+│   ├── AssignRecipeToSlot/
+│   │   └── ...
+│   ├── RemoveRecipeFromSlot/
+│   │   └── ...
+│   ├── ReorderMenuItems/
+│   │   └── ...
+│   ├── SubmitForReview/
+│   │   └── ...
+│   ├── ApproveMenu/
+│   │   └── ...
+│   ├── RejectMenu/
+│   │   └── ...
+│   ├── RequestChanges/
+│   │   └── ...
+│   ├── PublishMenu/
+│   │   └── ...
+│   ├── SetStartDate/
+│   │   └── ...
+│   ├── PauseMenu/
+│   │   └── ...
+│   ├── ResumeMenu/
+│   │   └── ...
+│   ├── ArchiveMenu/
+│   │   └── ...
+│   ├── GetMenuBuilder/
+│   │   └── ...
+│   ├── GetApprovalQueue/
+│   │   └── ...
+│   ├── GetPublishedMenuCalendar/
+│   │   └── ...
+│   ├── GetMenuHistory/
+│   │   └── ...
+│   ├── CycleMenu.php                       # Model
+│   ├── MenuDay.php                         # Model
+│   ├── MenuItem.php                        # Model
+│   ├── MealPeriod.php                      # Model
+│   ├── EditLock.php                        # Model
+│   ├── CycleMenuAggregate.php              # Aggregate
+│   ├── MenuBuilderProjector.php            # Projector
+│   ├── ApprovalQueueProjector.php          # Projector
+│   ├── MenuStatus.php                      # Enum
+│   ├── PauseBehavior.php                   # Enum
+│   ├── CycleMenuCreated.php                # Event
+│   ├── CycleLengthSet.php                  # Event
+│   ├── PauseBehaviorConfigured.php         # Event
+│   ├── MenuDayAdded.php                    # Event
+│   ├── RecipeAssignedToSlot.php            # Event
+│   ├── RecipeRemovedFromSlot.php           # Event
+│   ├── MenuItemsReordered.php              # Event
+│   ├── MenuSubmittedForReview.php          # Event
+│   ├── MenuApproved.php                    # Event
+│   ├── MenuRejected.php                    # Event
+│   ├── ChangesRequested.php                # Event
+│   ├── MenuPublished.php                   # Event
+│   ├── MenuStartDateSet.php                # Event
+│   ├── MenuPaused.php                      # Event
+│   ├── MenuResumed.php                     # Event
+│   ├── MenuArchived.php                    # Event
+│   ├── CycleMenuFactory.php                # Factory
+│   └── routes.php
+│
+├── CustomerManagement/
+│   ├── CreateCustomer/
+│   │   └── ...
+│   ├── UpdateCustomer/
+│   │   └── ...
+│   ├── TagCustomer/
+│   │   └── ...
+│   ├── UntagCustomer/
+│   │   └── ...
+│   ├── SetDietaryProfile/
+│   │   └── ...
+│   ├── AddAllergen/
+│   │   └── ...
+│   ├── RemoveAllergen/
+│   │   └── ...
+│   ├── AddDietaryPattern/
+│   │   └── ...
+│   ├── RemoveDietaryPattern/
+│   │   └── ...
+│   ├── SelectCycleMenu/
+│   │   └── ...
+│   ├── DeleteCustomer/
+│   │   └── ...
+│   ├── GetCustomerDirectory/
+│   │   └── ...
+│   ├── GetCustomerProfile/
+│   │   └── ...
+│   ├── GetCustomerDietaryProfile/
+│   │   └── ...
+│   ├── GetCustomerMenuView/
+│   │   └── ...
+│   ├── Customer.php                        # Model
+│   ├── DietaryProfile.php                  # Model
+│   ├── CustomerAggregate.php               # Aggregate
+│   ├── DietaryConflictDetector.php         # Process Manager
+│   ├── CustomerCreated.php                 # Event
+│   ├── CustomerUpdated.php                 # Event
+│   ├── CustomerDeleted.php                 # Event
+│   ├── CustomerTagged.php                  # Event
+│   ├── CustomerUntagged.php                # Event
+│   ├── DietaryProfileSet.php               # Event
+│   ├── AllergenAdded.php                   # Event
+│   ├── AllergenRemoved.php                 # Event
+│   ├── DietaryPatternAdded.php             # Event
+│   ├── DietaryPatternRemoved.php           # Event
+│   ├── CycleMenuSelected.php               # Event
+│   ├── DietaryConflictDetected.php         # Event
+│   ├── CustomerFactory.php                 # Factory
+│   └── routes.php
+│
+├── Ordering/
+│   ├── PlaceOrder/
+│   │   └── ...
+│   ├── RequestOrderModification/
+│   │   └── ...
+│   ├── ApproveModification/
+│   │   └── ...
+│   ├── RejectModification/
+│   │   └── ...
+│   ├── CancelOrder/
+│   │   └── ...
+│   ├── ApproveCancellation/
+│   │   └── ...
+│   ├── ConfirmOrder/
+│   │   └── ...
+│   ├── StartPreparation/
+│   │   └── ...
+│   ├── MarkReady/
+│   │   └── ...
+│   ├── MarkDelivered/
+│   │   └── ...
+│   ├── CompleteOrder/
+│   │   └── ...
+│   ├── GetCustomerOrderHistory/
+│   │   └── ...
+│   ├── GetActiveOrders/
+│   │   └── ...
+│   ├── GetKitchenDisplay/
+│   │   └── ...
+│   ├── GetOrderDetail/
+│   │   └── ...
+│   ├── Order.php                           # Model
+│   ├── OrderItem.php                       # Model
+│   ├── OrderAggregate.php                  # Aggregate
+│   ├── OrderWindowEnforcer.php             # Process Manager
+│   ├── KitchenDisplayChannel.php           # Broadcasting
+│   ├── OrderStatus.php                     # Enum
+│   ├── ChangeRequestStatus.php             # Enum
+│   ├── OrderPlaced.php                     # Event
+│   ├── OrderConfirmed.php                  # Event
+│   ├── PreparationStarted.php              # Event
+│   ├── OrderMarkedReady.php                # Event
+│   ├── OrderDelivered.php                  # Event
+│   ├── OrderCompleted.php                  # Event
+│   ├── OrderCancelled.php                  # Event
+│   ├── OrderModificationRequested.php      # Event
+│   ├── OrderModificationApproved.php       # Event
+│   ├── OrderModificationRejected.php       # Event
+│   ├── OrderFactory.php                    # Factory
+│   └── routes.php
+│
+├── Billing/
+│   ├── GenerateInvoice/
+│   │   └── ...
+│   ├── SendInvoice/
+│   │   └── ...
+│   ├── RecordPayment/
+│   │   └── ...
+│   ├── MarkOverdue/
+│   │   └── ...
+│   ├── CancelInvoice/
+│   │   └── ...
+│   ├── AmendInvoice/
+│   │   └── ...
+│   ├── GetInvoiceList/
+│   │   └── ...
+│   ├── GetInvoiceDetail/
+│   │   └── ...
+│   ├── GetOutstandingInvoices/
+│   │   └── ...
+│   ├── GetPaymentHistory/
+│   │   └── ...
+│   ├── Invoice.php                         # Model
+│   ├── InvoiceAggregate.php                # Aggregate
+│   ├── GenerateInvoiceOnOrderPlaced.php    # Listener
+│   ├── InvoiceStatus.php                   # Enum
+│   ├── InvoiceGenerated.php                # Event
+│   ├── InvoiceSent.php                     # Event
+│   ├── PaymentRecorded.php                 # Event
+│   ├── InvoiceMarkedOverdue.php            # Event
+│   ├── InvoiceCancelled.php                # Event
+│   ├── InvoiceAmended.php                  # Event
+│   ├── InvoiceFactory.php                  # Factory
+│   └── routes.php
+│
+├── Notifications/
+│   ├── SendNotification/
+│   │   └── ...
+│   ├── GetNotificationCenter/
+│   │   └── ...
+│   ├── GetCommunicationLog/
+│   │   └── ...
+│   ├── CommunicationLog.php                # Model
+│   ├── EmailChannel.php                    # Channel
+│   ├── InAppChannel.php                    # Channel
+│   ├── OnMenuSubmittedForReview.php        # Listener
+│   ├── OnMenuApproved.php                  # Listener
+│   ├── OnMenuPublished.php                 # Listener
+│   ├── OnOrderPlaced.php                   # Listener
+│   ├── OnOrderConfirmed.php                # Listener
+│   ├── OnOrderMarkedReady.php              # Listener
+│   ├── OnOrderModificationRequested.php    # Listener
+│   ├── OnDietaryConflictDetected.php       # Listener
+│   └── routes.php
+│
+├── Auditing/
+│   ├── GetAuditLog/
+│   │   └── ...
+│   ├── GetUserActivityLog/
+│   │   └── ...
+│   ├── GetChangeHistory/
+│   │   └── ...
+│   ├── AuditLog.php                        # Model
+│   ├── AuditEventSubscriber.php            # Subscriber
+│   └── routes.php
+│
+├── Reporting/
+│   ├── GetDemandForecast/
+│   │   └── ...
+│   ├── GetMenuPerformance/
+│   │   └── ...
+│   ├── GetCustomerAnalytics/
+│   │   └── ...
+│   ├── GetFinancialReports/
+│   │   └── ...
+│   ├── DemandForecastProjection.php        # Projection
+│   ├── MenuPerformanceProjection.php       # Projection
+│   ├── CustomerAnalyticsProjection.php     # Projection
+│   ├── FinancialReportsProjection.php      # Projection
+│   ├── DemandForecastExport.php            # Export
+│   ├── MenuPerformanceExport.php           # Export
+│   ├── CustomerAnalyticsExport.php         # Export
+│   ├── FinancialReportsExport.php          # Export
+│   └── routes.php
+│
+└── Portal/
+    ├── PlacePortalOrder/
+    │   └── ...
+    ├── UpdateProfile/
+    │   └── ...
+    ├── UpdateDietaryProfile/
+    │   └── ...
+    ├── GetPortalMenus/
+    │   └── ...
+    ├── GetPortalOrders/
+    │   └── ...
+    ├── GetPortalProfile/
+    │   └── ...
+    └── routes.php
 ```
 
 ---
 
-## Slice Anatomy
+## Feature Folder Anatomy
 
-Each slice follows a consistent internal structure:
+Each feature folder follows a consistent structure based on whether it's a command or query.
 
-### Command Structure
-
-```
-Commands/
-└── CreateRecipe/
-    ├── CreateRecipeCommand.php      # Data transfer object
-    ├── CreateRecipeHandler.php      # Business logic
-    ├── CreateRecipeRequest.php      # Form request validation
-    ├── CreateRecipeController.php   # HTTP adapter
-    └── CreateRecipeTest.php         # Feature test (optional, can be in tests/)
-```
-
-### Query Structure
+### Command Feature Structure
 
 ```
-Queries/
-└── GetRecipeDetail/
-    ├── GetRecipeDetailQuery.php     # Query parameters
-    ├── GetRecipeDetailHandler.php   # Query execution
-    ├── RecipeDetailResource.php     # API resource transformation
-    └── GetRecipeDetailController.php
+RegisterTenant/
+├── RegisterTenantCommand.php      # Data transfer object
+├── RegisterTenantHandler.php      # Business logic
+├── RegisterTenantRequest.php      # Form request validation
+├── RegisterTenantController.php   # HTTP adapter
+└── RegisterTenantTest.php         # Feature test
+```
+
+### Query Feature Structure
+
+```
+GetTenantDashboard/
+├── GetTenantDashboardQuery.php     # Query parameters
+├── GetTenantDashboardHandler.php   # Query execution
+├── TenantDashboardResource.php     # API resource transformation
+├── GetTenantDashboardController.php
+└── GetTenantDashboardTest.php      # Feature test
 ```
 
 ---
@@ -336,8 +543,8 @@ Queries/
 | Command | RegisterTenant | Create new tenant with setup wizard |
 | Command | ConfigureSettings | Update tenant configuration |
 | Command | ConfigureMealPeriods | Define meal periods for tenant |
-| Command | UpdateBillingStatus | Change billing status |
 | Command | ArchiveTenant | Soft-delete tenant |
+| Command | ReactivateTenant | Restore archived tenant |
 | Query | GetTenantDashboard | Overview metrics and activity |
 | Query | GetTenantSettings | Current configuration |
 | Query | GetBillingOverview | Usage and billing info |
@@ -346,8 +553,8 @@ Queries/
 - `TenantRegistered`
 - `TenantSettingsConfigured`
 - `MealPeriodsConfigured`
-- `BillingStatusUpdated`
 - `TenantArchived`
+- `TenantReactivated`
 
 ---
 
@@ -392,22 +599,25 @@ Queries/
 | Command | UploadRecipeImage | Add/replace image |
 | Command | SetNutritionalData | Update nutrition info |
 | Command | TagAllergens | Set allergen tags |
+| Command | TagDietaryPatterns | Set dietary patterns |
 | Command | DuplicateRecipe | Clone recipe |
 | Command | DeleteRecipe | Remove recipe |
 | Command | CreateModifierGroup | New modifier group |
 | Command | AddModifier | Add modifier option |
 | Command | UpdateModifier | Edit modifier |
+| Command | ReorderModifiers | Change modifier order |
 | Command | RemoveModifier | Delete modifier |
+| Command | DeleteModifierGroup | Remove modifier group |
 | Query | SearchRecipes | Faceted search |
 | Query | GetRecipeDetail | Full recipe info |
-| Query | GetCategoryTree | Category hierarchy |
+| Query | GetCategoryList | Flat category list |
 | Query | GetModifierConfiguration | Modifiers for recipe |
 
 **Events Produced:**
-- `CategoryCreated`, `CategoryUpdated`, `CategoryDeleted`
+- `CategoryCreated`, `CategoryUpdated`, `CategoriesReordered`, `CategoryDeleted`
 - `RecipeCreated`, `RecipeUpdated`, `RecipeDuplicated`, `RecipeDeleted`
-- `RecipeImageUploaded`, `NutritionalDataSet`, `AllergensTagged`
-- `ModifierGroupCreated`, `ModifierAdded`, `ModifierUpdated`, `ModifierRemoved`
+- `RecipeImageUploaded`, `NutritionalDataSet`, `AllergensTagged`, `DietaryPatternsTagged`
+- `ModifierGroupCreated`, `ModifierAdded`, `ModifierUpdated`, `ModifiersReordered`, `ModifierRemoved`, `ModifierGroupDeleted`
 
 ---
 
@@ -427,7 +637,9 @@ Queries/
 | Command | SubmitForReview | Request approval |
 | Command | ApproveMenu | Approve for publishing |
 | Command | RejectMenu | Reject with feedback |
+| Command | RequestChanges | Request modifications |
 | Command | PublishMenu | Make live |
+| Command | SetStartDate | Set menu start date |
 | Command | PauseMenu | Temporarily stop |
 | Command | ResumeMenu | Continue after pause |
 | Command | ArchiveMenu | End menu lifecycle |
@@ -436,9 +648,8 @@ Queries/
 | Query | GetPublishedMenuCalendar | Active menus by date |
 | Query | GetMenuHistory | Archived menus |
 
-**State Machine:**
+**Enums:**
 ```php
-// StateMachines/MenuStatusStateMachine.php
 enum MenuStatus: string
 {
     case Draft = 'draft';
@@ -448,13 +659,20 @@ enum MenuStatus: string
     case Paused = 'paused';
     case Archived = 'archived';
 }
+
+enum PauseBehavior: string
+{
+    case Skip = 'skip';
+    case Reset = 'reset';
+    case Hold = 'hold';
+}
 ```
 
 **Events Produced:**
 - `CycleMenuCreated`, `CycleLengthSet`, `PauseBehaviorConfigured`
-- `MenuDayAdded`, `RecipeAssignedToSlot`, `RecipeRemovedFromSlot`
-- `MenuSubmittedForReview`, `MenuApproved`, `MenuRejected`
-- `MenuPublished`, `MenuPaused`, `MenuResumed`, `MenuArchived`
+- `MenuDayAdded`, `RecipeAssignedToSlot`, `RecipeRemovedFromSlot`, `MenuItemsReordered`
+- `MenuSubmittedForReview`, `MenuApproved`, `MenuRejected`, `ChangesRequested`
+- `MenuPublished`, `MenuStartDateSet`, `MenuPaused`, `MenuResumed`, `MenuArchived`
 
 ---
 
@@ -472,6 +690,7 @@ enum MenuStatus: string
 | Command | AddAllergen | Add allergen |
 | Command | RemoveAllergen | Remove allergen |
 | Command | AddDietaryPattern | Add diet type |
+| Command | RemoveDietaryPattern | Remove diet type |
 | Command | SelectCycleMenu | Subscribe to menu |
 | Command | DeleteCustomer | Remove customer |
 | Query | GetCustomerDirectory | Searchable list |
@@ -481,7 +700,7 @@ enum MenuStatus: string
 
 **Process Manager:**
 ```php
-// ProcessManagers/DietaryConflictDetector.php
+// DietaryConflictDetector.php
 // Listens to: MenuPublished
 // For each customer following the menu, checks dietary conflicts
 // Emits: DietaryConflictDetected
@@ -504,10 +723,11 @@ enum MenuStatus: string
 | Type | Name | Description |
 |------|------|-------------|
 | Command | PlaceOrder | Create new order |
-| Command | RequestModification | Customer requests change |
+| Command | RequestOrderModification | Customer requests change |
 | Command | ApproveModification | Staff approves change |
 | Command | RejectModification | Staff rejects change |
 | Command | CancelOrder | Request cancellation |
+| Command | ApproveCancellation | Staff approves cancellation |
 | Command | ConfirmOrder | Acknowledge order |
 | Command | StartPreparation | Begin cooking |
 | Command | MarkReady | Ready for pickup/delivery |
@@ -518,9 +738,8 @@ enum MenuStatus: string
 | Query | GetKitchenDisplay | Real-time order feed |
 | Query | GetOrderDetail | Full order info |
 
-**State Machine:**
+**Enum:**
 ```php
-// StateMachines/OrderStatusStateMachine.php
 enum OrderStatus: string
 {
     case Placed = 'placed';
@@ -535,7 +754,7 @@ enum OrderStatus: string
 
 **Process Manager:**
 ```php
-// ProcessManagers/OrderWindowEnforcer.php
+// OrderWindowEnforcer.php
 // Before: PlaceOrder
 // Validates order is within tenant's order window
 // Throws: OrderCutoffPassedException
@@ -543,7 +762,7 @@ enum OrderStatus: string
 
 **Broadcasting:**
 ```php
-// Broadcasting/KitchenDisplayChannel.php
+// KitchenDisplayChannel.php
 // Broadcasts order updates via Laravel Reverb
 // Events: OrderPlaced, OrderConfirmed, PreparationStarted, etc.
 ```
@@ -566,6 +785,7 @@ enum OrderStatus: string
 | Command | RecordPayment | Mark as paid |
 | Command | MarkOverdue | Flag overdue invoice |
 | Command | CancelInvoice | Cancel invoice |
+| Command | AmendInvoice | Line adjustment for modifications |
 | Query | GetInvoiceList | All invoices |
 | Query | GetInvoiceDetail | Full invoice |
 | Query | GetOutstandingInvoices | Unpaid invoices |
@@ -573,14 +793,14 @@ enum OrderStatus: string
 
 **Listener:**
 ```php
-// Listeners/GenerateInvoiceOnOrderPlaced.php
+// GenerateInvoiceOnOrderPlaced.php
 // Listens to: OrderPlaced
 // Creates invoice automatically (1:1 with order)
 ```
 
 **Events Produced:**
 - `InvoiceGenerated`, `InvoiceSent`
-- `PaymentRecorded`, `InvoiceMarkedOverdue`, `InvoiceCancelled`
+- `PaymentRecorded`, `InvoiceMarkedOverdue`, `InvoiceCancelled`, `InvoiceAmended`
 
 ---
 
@@ -601,13 +821,13 @@ enum OrderStatus: string
 | MenuApproved | OnMenuApproved | To submitter |
 | MenuPublished | OnMenuPublished | To subscribed customers |
 | OrderPlaced | OnOrderPlaced | Confirmation to customer |
-| OrderConfirmed | OnOrderStatusChanged | Status update |
-| OrderMarkedReady | OnOrderReady | Ready notification |
-| OrderModificationRequested | OnModificationRequested | To staff |
-| DietaryConflictDetected | OnDietaryConflict | Alert to staff |
+| OrderConfirmed | OnOrderConfirmed | Status update |
+| OrderMarkedReady | OnOrderMarkedReady | Ready notification |
+| OrderModificationRequested | OnOrderModificationRequested | To staff |
+| DietaryConflictDetected | OnDietaryConflictDetected | Alert to staff |
 
 **Channels:**
-- `EmailChannel` - Laravel Mail
+- `EmailChannel` - Laravel Mail via Postmark/Sendgrid
 - `InAppChannel` - Laravel Reverb WebSockets
 
 ---
@@ -624,7 +844,7 @@ enum OrderStatus: string
 
 **Subscriber:**
 ```php
-// Listeners/AuditEventSubscriber.php
+// AuditEventSubscriber.php
 // Subscribes to: All domain events
 // Records: entity, action, old/new values, user, IP, user agent
 ```
@@ -644,11 +864,11 @@ enum OrderStatus: string
 
 **Projections:**
 ```php
-// Projections/DemandForecastProjection.php
+// DemandForecastProjection.php
 // Listens to: OrderPlaced, OrderCancelled
 // Maintains: Aggregated quantities per recipe per date
 
-// Projections/MenuPerformanceProjection.php
+// MenuPerformanceProjection.php
 // Listens to: OrderCompleted
 // Maintains: Order counts, ratings per recipe
 ```
@@ -687,7 +907,7 @@ Slices communicate through domain events, never direct dependencies:
 
 ```php
 // MenuPlanning publishes
-class MenuPublished implements DomainEventInterface
+class MenuPublished extends DomainEvent
 {
     public function __construct(
         public string $tenantId,
@@ -699,7 +919,6 @@ class MenuPublished implements DomainEventInterface
 // CustomerManagement listens
 class DietaryConflictDetector
 {
-    #[ListensTo(MenuPublished::class)]
     public function handle(MenuPublished $event): void
     {
         // Detect conflicts for customers following this menu
@@ -709,7 +928,6 @@ class DietaryConflictDetector
 // Notifications listens
 class OnMenuPublished
 {
-    #[ListensTo(MenuPublished::class)]
     public function handle(MenuPublished $event): void
     {
         // Send notifications to subscribed customers
@@ -726,7 +944,7 @@ When multiple slices need the same data, use read-only access:
 class PlaceOrderHandler
 {
     public function __construct(
-        private RecipeReadModel $recipes, // Read-only access
+        private Recipe $recipes, // Read-only access to Catalog's model
     ) {}
 }
 ```
@@ -735,21 +953,25 @@ class PlaceOrderHandler
 
 ## Routing Configuration
 
-Each slice defines its own routes:
+Each slice defines its own routes at the slice root:
 
 ```php
-// app/Slices/Catalog/routes.php
+// CycleBite/Catalog/routes.php
 <?php
 
-use App\Slices\Catalog\Commands\CreateRecipe\CreateRecipeController;
-use App\Slices\Catalog\Queries\SearchRecipes\SearchRecipesController;
+use CycleBite\Catalog\CreateRecipe\CreateRecipeController;
+use CycleBite\Catalog\SearchRecipes\SearchRecipesController;
+use CycleBite\Catalog\GetRecipeDetail\GetRecipeDetailController;
+use CycleBite\Catalog\UpdateRecipe\UpdateRecipeController;
+use CycleBite\Catalog\DeleteRecipe\DeleteRecipeController;
+use CycleBite\Catalog\DuplicateRecipe\DuplicateRecipeController;
 use Illuminate\Support\Facades\Route;
 
-Route::middleware(['auth:sanctum', 'tenant'])->prefix('api')->group(function () {
+Route::middleware(['auth:sanctum', 'tenant'])->prefix('api/v1')->group(function () {
     Route::get('/recipes', SearchRecipesController::class);
     Route::post('/recipes', CreateRecipeController::class);
     Route::get('/recipes/{recipe}', GetRecipeDetailController::class);
-    Route::put('/recipes/{recipe}', UpdateRecipeController::class);
+    Route::patch('/recipes/{recipe}', UpdateRecipeController::class);
     Route::delete('/recipes/{recipe}', DeleteRecipeController::class);
     Route::post('/recipes/{recipe}/duplicate', DuplicateRecipeController::class);
 });
@@ -776,18 +998,12 @@ public function boot(): void
     ];
 
     foreach ($slices as $slice) {
-        $slicePath = app_path("Slices/{$slice}");
+        $slicePath = base_path("CycleBite/{$slice}");
 
         // Load routes
         $routeFile = "{$slicePath}/routes.php";
         if (file_exists($routeFile)) {
             $this->loadRoutesFrom($routeFile);
-        }
-
-        // Load migrations (per-slice)
-        $migrationsPath = "{$slicePath}/Migrations";
-        if (is_dir($migrationsPath)) {
-            $this->loadMigrationsFrom($migrationsPath);
         }
     }
 }
@@ -826,7 +1042,7 @@ public function register(): void
 Handlers return a custom `Result` type for explicit success/failure handling:
 
 ```php
-// app/Shared/Result/Result.php
+// app/Support/Result/Result.php
 readonly class Result
 {
     private function __construct(
@@ -835,7 +1051,7 @@ readonly class Result
         private ?string $error = null,
     ) {}
 
-    public static function success(mixed $value): self
+    public static function success(mixed $value = null): self
     {
         return new self(true, $value);
     }
@@ -862,109 +1078,25 @@ readonly class Result
 }
 ```
 
-### Command Bus
-
-```php
-// app/Shared/Bus/CommandBus.php
-interface CommandBus
-{
-    public function dispatch(CommandInterface $command): Result;
-}
-
-// Usage in controller
-class CreateRecipeController
-{
-    public function __invoke(
-        CreateRecipeRequest $request,
-        CommandBus $bus,
-    ): JsonResponse {
-        $command = new CreateRecipeCommand(
-            tenantId: $request->user()->tenant_id,
-            name: $request->validated('name'),
-            categoryId: $request->validated('category_id'),
-            // ...
-        );
-
-        $result = $bus->dispatch($command);
-
-        if (!$result->isSuccess()) {
-            return response()->json([
-                'errors' => [['detail' => $result->getError()]]
-            ], Response::HTTP_UNPROCESSABLE_ENTITY);
-        }
-
-        return response()->json(
-            new RecipeResource($result->getValue()),
-            Response::HTTP_CREATED
-        );
-    }
-}
-```
-
-### Query Bus
-
-```php
-// app/Shared/Bus/QueryBus.php
-interface QueryBus
-{
-    public function ask(QueryInterface $query): mixed;
-}
-
-// Usage in controller
-class SearchRecipesController
-{
-    public function __invoke(
-        Request $request,
-        QueryBus $bus,
-    ): JsonResponse {
-        $query = new SearchRecipesQuery(
-            tenantId: $request->user()->tenant_id,
-            search: $request->query('search'),
-            categoryId: $request->query('category_id'),
-            allergens: $request->query('exclude_allergens', []),
-            // ...
-        );
-
-        $results = $bus->ask($query);
-
-        return RecipeResource::collection($results);
-    }
-}
-```
-
 ---
 
 ## Testing Strategy
 
 ### In-Slice Tests
 
-Tests live within their slice directories for complete encapsulation:
+Tests live within their feature directories:
 
 ```
-app/Slices/
+CycleBite/
 ├── Catalog/
-│   ├── Commands/
-│   │   └── CreateRecipe/
-│   │       ├── CreateRecipeCommand.php
-│   │       ├── CreateRecipeHandler.php
-│   │       └── CreateRecipeTest.php        # Test lives with the command
-│   ├── Queries/
-│   │   └── SearchRecipes/
-│   │       ├── SearchRecipesQuery.php
-│   │       ├── SearchRecipesHandler.php
-│   │       └── SearchRecipesTest.php       # Test lives with the query
-│   └── Tests/                              # Slice-level integration tests
-│       └── ModifierManagementTest.php
-├── MenuPlanning/
-│   ├── Commands/
-│   │   └── ApproveMenu/
-│   │       └── ApproveMenuTest.php
-│   └── Tests/
-│       └── ApprovalWorkflowTest.php
-└── Shared/
-    └── ValueObjects/
-        ├── Money.php
-        └── MoneyTest.php                   # Unit test with value object
+│   ├── CreateRecipe/
+│   │   ├── CreateRecipeCommand.php
+│   │   ├── CreateRecipeHandler.php
+│   │   └── CreateRecipeTest.php        # Test lives with the feature
+│   ├── SearchRecipes/
+│   │   ├── SearchRecipesQuery.php
+│   │   ├── SearchRecipesHandler.php
+│   │   └── SearchRecipesTest.php       # Test lives with the feature
 ```
 
 Tests are loaded via custom test discovery in `phpunit.xml`:
@@ -972,32 +1104,32 @@ Tests are loaded via custom test discovery in `phpunit.xml`:
 ```xml
 <testsuites>
     <testsuite name="Slices">
-        <directory>./app/Slices</directory>
+        <directory>./CycleBite</directory>
     </testsuite>
 </testsuites>
 ```
 
 ### Test Isolation
 
-Each test uses only its slice's factories and fixtures:
+Each test uses factories defined at the slice root:
 
 ```php
-// tests/Feature/Catalog/CreateRecipeTest.php
+// CycleBite/Catalog/CreateRecipe/CreateRecipeTest.php
 class CreateRecipeTest extends TestCase
 {
     use RefreshDatabase;
 
     public function test_can_create_recipe(): void
     {
-        $tenant = Tenant::factory()->create();
-        $user = User::factory()->menuManager()->for($tenant)->create();
-        $category = Category::factory()->for($tenant)->create();
+        $tenant = TenantFactory::new()->create();
+        $user = UserFactory::new()->menuManager()->forTenant($tenant)->create();
+        $category = CategoryFactory::new()->forTenant($tenant)->create();
 
         $response = $this->actingAs($user)
-            ->postJson('/api/recipes', [
+            ->postJson('/api/v1/recipes', [
                 'name' => 'Caesar Salad',
                 'category_id' => $category->id,
-                'base_price' => 12.00,
+                'base_price' => 1200,
             ]);
 
         $response->assertCreated();
@@ -1011,73 +1143,39 @@ class CreateRecipeTest extends TestCase
 
 ---
 
-## Multi-Tenancy
+## Migrations
 
-### Tenant Scoping
+Migrations are stored in the standard `database/migrations` folder, but prefixed with the slice name:
 
-All queries automatically scope to current tenant:
-
-```php
-// app/Shared/Traits/BelongsToTenant.php
-trait BelongsToTenant
-{
-    protected static function booted(): void
-    {
-        static::addGlobalScope('tenant', function (Builder $builder) {
-            if ($tenantId = app('current_tenant_id')) {
-                $builder->where('tenant_id', $tenantId);
-            }
-        });
-
-        static::creating(function (Model $model) {
-            if ($tenantId = app('current_tenant_id')) {
-                $model->tenant_id = $tenantId;
-            }
-        });
-    }
-}
 ```
-
-### Tenant Middleware
-
-```php
-// app/Shared/Middleware/TenantScope.php
-class TenantScope
-{
-    public function handle(Request $request, Closure $next): Response
-    {
-        if ($user = $request->user()) {
-            app()->instance('current_tenant_id', $user->tenant_id);
-        }
-
-        return $next($request);
-    }
-}
+database/migrations/
+├── 2026_01_04_000001_tenant_create_tenants_table.php
+├── 2026_01_04_000002_tenant_create_tenant_events_table.php
+├── 2026_01_04_000003_identity_create_users_table.php
+├── 2026_01_04_000004_identity_create_user_events_table.php
+├── 2026_01_04_000005_catalog_create_categories_table.php
+└── ...
 ```
 
 ---
 
-## Migration Path
+## Slice Creation Checklist
 
-### From Traditional Laravel
+When creating a new slice:
 
-1. **Start with new features** - Build new features as slices
-2. **Extract existing features** - Move related controllers, services into slices
-3. **Consolidate models** - Move models into their owning slice
-4. **Remove old structure** - Delete empty `app/Http/Controllers`, `app/Services` directories
-
-### Slice Creation Checklist
-
-- [ ] Create slice directory under `app/Slices/{Name}/`
-- [ ] Add Commands/ and Queries/ directories
-- [ ] Add Events/ directory for domain events
-- [ ] Add Models/ for slice-owned entities
-- [ ] Create routes.php for slice routes
-- [ ] Register in SliceServiceProvider
-- [ ] Create factories for models
-- [ ] Write feature tests
+- [ ] Create slice directory under `CycleBite/{SliceName}/`
+- [ ] Create feature folders for each command and query
+- [ ] Add models at slice root
+- [ ] Add events at slice root
+- [ ] Add aggregates at slice root (if event-sourced)
+- [ ] Add projectors at slice root
+- [ ] Add factories at slice root
+- [ ] Create `routes.php` at slice root
+- [ ] Register in `SliceServiceProvider`
+- [ ] Write tests within feature folders
+- [ ] Create migrations with slice prefix
 
 ---
 
-*Document Version: 2.0*
-*Last Updated: 2026-01-03*
+*Document Version: 3.0*
+*Last Updated: 2026-01-04*

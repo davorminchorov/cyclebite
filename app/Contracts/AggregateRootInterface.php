@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Contracts;
 
+use EventSauce\EventSourcing\AggregateRootId;
+
 /**
  * Interface for aggregate roots.
  *
@@ -15,5 +17,15 @@ interface AggregateRootInterface
     /**
      * Get the aggregate root identifier.
      */
-    public function aggregateRootId(): string;
+    public function aggregateRootId(): AggregateRootId;
+
+    /**
+     * Get the aggregate root identifier as a string.
+     */
+    public function aggregateRootIdAsString(): string;
+
+    /**
+     * Get the tenant ID for this aggregate, if tenant-scoped.
+     */
+    public function tenantId(): ?string;
 }

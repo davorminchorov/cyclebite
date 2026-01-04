@@ -122,97 +122,112 @@ Before building features, establish the core infrastructure and shared component
 
 ## Phase 1: Menu Management Core (MVP)
 
-### 1.1 Tenant Slice (`app/Slices/Tenant/`)
+### 1.1 Tenant Slice (`CycleBite/Tenant/`) ✅ COMPLETE
+
+**Status:** Completed on 2026-01-04
+
+**Note:** Slices are now placed in `CycleBite/` folder (flat structure, no nested `app/Slices/`).
 
 **Commands:**
-- [ ] `RegisterTenant/`
-  - [ ] `RegisterTenantCommand.php`
-  - [ ] `RegisterTenantHandler.php`
-  - [ ] `RegisterTenantRequest.php`
-  - [ ] `RegisterTenantController.php`
-  - [ ] `RegisterTenantTest.php`
-  - [ ] Event: `TenantRegistered`
+- [x] `RegisterTenant/`
+  - [x] `RegisterTenantCommand.php`
+  - [x] `RegisterTenantHandler.php`
+  - [x] `RegisterTenantRequest.php`
+  - [x] `RegisterTenantController.php`
+  - [x] `RegisterTenantTest.php` (6 tests passing)
+  - [x] Event: `TenantRegistered`
 
-- [ ] `ConfigureSettings/`
-  - [ ] Settings configuration (timezone, locale, order window rules)
-  - [ ] Event: `TenantSettingsConfigured`
-
-- [ ] `ConfigureMealPeriods/`
-  - [ ] Event: `MealPeriodsConfigured`
-
-- [ ] `ArchiveTenant/`
-  - [ ] Soft delete implementation
-  - [ ] Event: `TenantArchived`
-
-- [ ] `ReactivateTenant/`
-  - [ ] Restore tenant and all entity links
-  - [ ] Event: `TenantReactivated`
+- [ ] `ConfigureSettings/` *(deferred to Phase 2)*
+- [ ] `ConfigureMealPeriods/` *(deferred to Phase 1.4)*
+- [ ] `ArchiveTenant/` *(deferred to Phase 2)*
+- [ ] `ReactivateTenant/` *(deferred to Phase 2)*
 
 **Queries:**
-- [ ] `GetTenantDashboard/` - Overview metrics
-- [ ] `GetTenantSettings/` - Current configuration
-- [ ] `GetBillingOverview/` - Usage and status
+- [ ] `GetTenantDashboard/` *(deferred to Phase 2)*
+- [ ] `GetTenantSettings/` *(deferred to Phase 2)*
+- [ ] `GetBillingOverview/` *(deferred to Phase 2)*
 
 **Models:**
-- [ ] `Tenant.php` (Eloquent read model)
-- [ ] `TenantAggregate.php` (Event-sourced aggregate)
+- [x] `Tenant.php` (Eloquent read model with factory)
+- [x] `TenantAggregate.php` (Event-sourced aggregate with 6 tests)
 
 **Migrations:**
-- [ ] `create_tenants_table.php`
-- [ ] `create_tenant_events_table.php`
+- [x] `create_tenants_table.php`
+- [x] `create_tenant_events_table.php`
 
 **Projectors:**
-- [ ] `TenantProjector.php`
+- [x] `TenantProjector.php`
 
 ---
 
-### 1.2 Identity Slice (`app/Slices/Identity/`)
+### 1.2 Identity Slice (`CycleBite/Identity/`) ✅ COMPLETE
+
+**Status:** Completed on 2026-01-04
 
 **Commands:**
-- [ ] `InviteStaffMember/`
-  - [ ] 7-day invitation expiry
-  - [ ] Event: `StaffMemberInvited`
+- [x] `InviteStaffMember/`
+  - [x] 7-day invitation expiry
+  - [x] Event: `StaffMemberInvited`
+  - [x] Tests: 8 passing
 
-- [ ] `AcceptInvitation/`
-  - [ ] Complete registration flow
-  - [ ] Event: `StaffMemberRegistered`
+- [x] `AcceptInvitation/`
+  - [x] Complete registration flow
+  - [x] Event: `StaffMemberRegistered`
 
-- [ ] `Login/`
-  - [ ] Sanctum token authentication
-  - [ ] 15-minute token expiry with silent refresh
-  - [ ] Rate limiting: 5 attempts/minute per IP
-  - [ ] Event: `UserLoggedIn`
+- [x] `Login/`
+  - [x] Sanctum token authentication
+  - [x] 15-minute token expiry with silent refresh
+  - [x] Rate limiting: 5 attempts/minute per IP
+  - [x] Event: `UserLoggedIn`
+  - [x] Tests: 5 passing
 
-- [ ] `Logout/`
-  - [ ] Event: `UserLoggedOut`
+- [x] `Logout/`
+  - [x] Event: `UserLoggedOut`
 
-- [ ] `RefreshToken/`
-  - [ ] Silent token refresh on activity
-  - [ ] Event: `TokenRefreshed`
+- [x] `RefreshToken/`
+  - [x] Silent token refresh on activity
+  - [x] Event: `TokenRefreshed`
 
-- [ ] `AssignRole/`
-  - [ ] Roles: admin, menu_manager, sales_manager, kitchen_staff
-  - [ ] Event: `RoleAssigned`
+- [x] `AssignRole/`
+  - [x] Roles: admin, menu_manager, sales_manager, kitchen_staff
+  - [x] Event: `RoleAssigned`
 
-- [ ] `DeactivateUser/`
-  - [ ] Soft delete user
-  - [ ] Event: `UserDeactivated`
+- [x] `DeactivateUser/`
+  - [x] Soft delete user
+  - [x] Event: `UserDeactivated`
 
 **Queries:**
-- [ ] `GetStaffDirectory/` - List staff with roles
-- [ ] `GetUserPermissions/` - Computed permissions
+- [x] `GetStaffDirectory/` - List staff with roles
+- [x] `GetUserPermissions/` - Computed permissions
 
 **Models:**
-- [ ] `User.php` (staff model)
-- [ ] `UserAggregate.php`
+- [x] `User.php` (staff model with Sanctum, SoftDeletes, TenantScope)
+- [x] `UserAggregate.php` (6 tests passing)
+- [x] `UserRole.php` enum (8 tests passing)
+- [x] `UserStatus.php` enum
+- [x] `UserId.php` (Snowflake-based)
 
 **Migrations:**
-- [ ] `create_users_table.php`
-- [ ] `create_user_events_table.php`
+- [x] `identity_extend_users_table.php` (adds tenant_id, role, status, invitation fields)
+- [x] Sanctum personal_access_tokens migration (published)
+
+**Projectors:**
+- [x] `UserProjector.php`
 
 **Policies:**
-- [ ] `TenantPolicy.php`
-- [ ] `UserPolicy.php`
+- [x] `TenantPolicy.php`
+- [x] `UserPolicy.php`
+
+**Domain Events:**
+- [x] `StaffMemberInvited.php`
+- [x] `StaffMemberRegistered.php`
+- [x] `UserLoggedIn.php`
+- [x] `UserLoggedOut.php`
+- [x] `TokenRefreshed.php`
+- [x] `RoleAssigned.php`
+- [x] `UserDeactivated.php`
+
+**Total Tests:** 29 Identity slice tests (all passing)
 
 ---
 
@@ -973,7 +988,13 @@ These features are intentionally excluded from the initial release:
 | Phase | Status | Completion |
 |-------|--------|------------|
 | Phase 0: Foundation | ✅ Complete | 2026-01-04 |
-| Phase 1: Menu Management Core | 🔲 Not Started | - |
+| Phase 1.1: Tenant Slice | ✅ Complete | 2026-01-04 |
+| Phase 1.2: Identity Slice | ✅ Complete | 2026-01-04 |
+| Phase 1.3: Catalog Slice | 🔲 Not Started | - |
+| Phase 1.4: MenuPlanning Slice | 🔲 Not Started | - |
+| Phase 1.5: Onboarding Flow | 🔲 Not Started | - |
 | Phase 2: Customer & Ordering | 🔲 Not Started | - |
 | Phase 3: Operations & Reporting | 🔲 Not Started | - |
 | Phase 4: Advanced Features | 🔲 Not Started | - |
+
+**Total Tests:** 99 passing (237 assertions)

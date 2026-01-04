@@ -12,7 +12,7 @@
             <directory>tests/Feature</directory>
         </testsuite>
         <testsuite name="Slices">
-            <directory suffix="Test.php">app/Slices</directory>
+            <directory suffix="Test.php">CycleBite</directory>
         </testsuite>
     </testsuites>
     <source>

@@ -75,6 +75,14 @@ class JsonApiError
     }
 
     /**
+     * Create an unprocessable entity error response (422).
+     */
+    public static function unprocessableEntity(string $message): JsonResponse
+    {
+        return self::error('422', 'Unprocessable Entity', $message);
+    }
+
+    /**
      * Create a conflict error response.
      */
     public static function conflict(string $message): JsonResponse

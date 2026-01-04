@@ -11,12 +11,46 @@ use App\Support\Bus\CommandBus;
 use App\Support\Bus\HandlerMap;
 use App\Support\Bus\QueryBus;
 use App\Support\Identity\SnowflakeGenerator;
+use CycleBite\Identity\AcceptInvitation\AcceptInvitationCommand;
+use CycleBite\Identity\AcceptInvitation\AcceptInvitationHandler;
+use CycleBite\Identity\AssignRole\AssignRoleCommand;
+use CycleBite\Identity\AssignRole\AssignRoleHandler;
+use CycleBite\Identity\DeactivateUser\DeactivateUserCommand;
+use CycleBite\Identity\DeactivateUser\DeactivateUserHandler;
+use CycleBite\Identity\GetStaffDirectory\GetStaffDirectoryHandler;
+use CycleBite\Identity\GetStaffDirectory\GetStaffDirectoryQuery;
+use CycleBite\Identity\GetUserPermissions\GetUserPermissionsHandler;
+use CycleBite\Identity\GetUserPermissions\GetUserPermissionsQuery;
+use CycleBite\Identity\InviteStaffMember\InviteStaffMemberCommand;
+use CycleBite\Identity\InviteStaffMember\InviteStaffMemberHandler;
+use CycleBite\Identity\Login\LoginCommand;
+use CycleBite\Identity\Login\LoginHandler;
+use CycleBite\Identity\Logout\LogoutCommand;
+use CycleBite\Identity\Logout\LogoutHandler;
+use CycleBite\Identity\RefreshToken\RefreshTokenCommand;
+use CycleBite\Identity\RefreshToken\RefreshTokenHandler;
+use CycleBite\Tenant\ArchiveTenant\ArchiveTenantCommand;
+use CycleBite\Tenant\ArchiveTenant\ArchiveTenantHandler;
+use CycleBite\Tenant\ConfigureMealPeriods\ConfigureMealPeriodsCommand;
+use CycleBite\Tenant\ConfigureMealPeriods\ConfigureMealPeriodsHandler;
+use CycleBite\Tenant\ConfigureSettings\ConfigureSettingsCommand;
+use CycleBite\Tenant\ConfigureSettings\ConfigureSettingsHandler;
+use CycleBite\Tenant\GetBillingOverview\GetBillingOverviewHandler;
+use CycleBite\Tenant\GetBillingOverview\GetBillingOverviewQuery;
+use CycleBite\Tenant\GetTenantDashboard\GetTenantDashboardHandler;
+use CycleBite\Tenant\GetTenantDashboard\GetTenantDashboardQuery;
+use CycleBite\Tenant\GetTenantSettings\GetTenantSettingsHandler;
+use CycleBite\Tenant\GetTenantSettings\GetTenantSettingsQuery;
+use CycleBite\Tenant\ReactivateTenant\ReactivateTenantCommand;
+use CycleBite\Tenant\ReactivateTenant\ReactivateTenantHandler;
+use CycleBite\Tenant\RegisterTenant\RegisterTenantCommand;
+use CycleBite\Tenant\RegisterTenant\RegisterTenantHandler;
 use Illuminate\Support\ServiceProvider;
 
 /**
  * Service provider for vertical slices architecture.
  *
- * Auto-loads routes and migrations from slice directories,
+ * Auto-loads routes from slice directories under CycleBite/,
  * registers the CQRS infrastructure, and core services.
  */
 class SliceServiceProvider extends ServiceProvider
@@ -56,7 +90,6 @@ class SliceServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->loadSliceRoutes();
-        $this->loadSliceMigrations();
     }
 
     /**
@@ -85,14 +118,28 @@ class SliceServiceProvider extends ServiceProvider
         $this->app->singleton(HandlerMap::class, function () {
             $map = new HandlerMap;
 
-            // Handler mappings are registered here as slices are built.
-            // Each slice's commands and queries are mapped to their handlers.
-            //
-            // Example (to be added per slice):
-            // $map->registerCommandHandler(
-            //     CreateRecipeCommand::class,
-            //     CreateRecipeHandler::class
-            // );
+            // Tenant slice handlers
+            $map->registerCommandHandler(RegisterTenantCommand::class, RegisterTenantHandler::class);
+            $map->registerCommandHandler(ConfigureSettingsCommand::class, ConfigureSettingsHandler::class);
+            $map->registerCommandHandler(ConfigureMealPeriodsCommand::class, ConfigureMealPeriodsHandler::class);
+            $map->registerCommandHandler(ArchiveTenantCommand::class, ArchiveTenantHandler::class);
+            $map->registerCommandHandler(ReactivateTenantCommand::class, ReactivateTenantHandler::class);
+
+            $map->registerQueryHandler(GetTenantSettingsQuery::class, GetTenantSettingsHandler::class);
+            $map->registerQueryHandler(GetTenantDashboardQuery::class, GetTenantDashboardHandler::class);
+            $map->registerQueryHandler(GetBillingOverviewQuery::class, GetBillingOverviewHandler::class);
+
+            // Identity slice handlers
+            $map->registerCommandHandler(InviteStaffMemberCommand::class, InviteStaffMemberHandler::class);
+            $map->registerCommandHandler(AcceptInvitationCommand::class, AcceptInvitationHandler::class);
+            $map->registerCommandHandler(LoginCommand::class, LoginHandler::class);
+            $map->registerCommandHandler(LogoutCommand::class, LogoutHandler::class);
+            $map->registerCommandHandler(RefreshTokenCommand::class, RefreshTokenHandler::class);
+            $map->registerCommandHandler(AssignRoleCommand::class, AssignRoleHandler::class);
+            $map->registerCommandHandler(DeactivateUserCommand::class, DeactivateUserHandler::class);
+
+            $map->registerQueryHandler(GetStaffDirectoryQuery::class, GetStaffDirectoryHandler::class);
+            $map->registerQueryHandler(GetUserPermissionsQuery::class, GetUserPermissionsHandler::class);
 
             return $map;
         });
@@ -124,24 +171,10 @@ class SliceServiceProvider extends ServiceProvider
     private function loadSliceRoutes(): void
     {
         foreach ($this->slices as $slice) {
-            $routeFile = app_path("Slices/{$slice}/routes.php");
+            $routeFile = base_path("CycleBite/{$slice}/routes.php");
 
             if (file_exists($routeFile)) {
                 $this->loadRoutesFrom($routeFile);
-            }
-        }
-    }
-
-    /**
-     * Load migrations from each slice.
-     */
-    private function loadSliceMigrations(): void
-    {
-        foreach ($this->slices as $slice) {
-            $migrationsPath = app_path("Slices/{$slice}/Migrations");
-
-            if (is_dir($migrationsPath)) {
-                $this->loadMigrationsFrom($migrationsPath);
             }
         }
     }
