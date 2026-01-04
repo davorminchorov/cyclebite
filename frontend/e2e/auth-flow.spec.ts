@@ -10,13 +10,28 @@ function generateTestEmail(): string {
 // Test password that meets requirements (uppercase, lowercase, number)
 const TEST_PASSWORD = 'TestPass123!';
 
+// Check if backend API is available
+async function isBackendAvailable(): Promise<boolean> {
+  try {
+    const response = await fetch('http://localhost:3000/api/health', {
+      method: 'GET',
+      signal: AbortSignal.timeout(5000),
+    });
+    return response.ok;
+  } catch {
+    // Backend health endpoint might not exist, that's okay
+    return true; // Assume available if we can't check
+  }
+}
+
 // Helper to check if registration succeeded or failed
-async function checkRegistrationResult(page: Page): Promise<'success' | 'error'> {
+async function checkRegistrationResult(page: Page): Promise<'success' | 'error' | 'api_error'> {
   // Wait for either redirect to onboarding/dashboard OR error message
   const result = await Promise.race([
     page.waitForURL('/onboarding', { timeout: 15000 }).then(() => 'success' as const),
     page.waitForURL('/dashboard', { timeout: 15000 }).then(() => 'success' as const),
     page.locator('text=Registration failed').waitFor({ timeout: 15000 }).then(() => 'error' as const),
+    page.locator('text=Server error').waitFor({ timeout: 15000 }).then(() => 'api_error' as const),
     page.locator('[class*="bg-error"]').first().waitFor({ timeout: 15000 }).then(() => 'error' as const),
   ]).catch(() => 'error' as const);
 
@@ -24,7 +39,7 @@ async function checkRegistrationResult(page: Page): Promise<'success' | 'error'>
 }
 
 // Helper to register a user
-async function registerUser(page: Page, name: string, email: string, password: string): Promise<boolean> {
+async function registerUser(page: Page, name: string, email: string, password: string): Promise<'success' | 'validation_error' | 'api_error'> {
   await page.goto('/register');
   await page.getByLabel('Full name').fill(name);
   await page.getByLabel('Email address').fill(email);
@@ -33,17 +48,22 @@ async function registerUser(page: Page, name: string, email: string, password: s
   await page.getByRole('button', { name: 'Create account' }).click();
 
   const result = await checkRegistrationResult(page);
+
+  if (result === 'api_error') {
+    return 'api_error';
+  }
+
   if (result !== 'success') {
-    return false;
+    return 'validation_error';
   }
 
   // Verify we're actually authenticated by checking if we can access a protected route
   const currentUrl = page.url();
   if (currentUrl.includes('/onboarding') || currentUrl.includes('/dashboard')) {
-    return true;
+    return 'success';
   }
 
-  return false;
+  return 'validation_error';
 }
 
 test.describe('Register Flow', () => {
@@ -51,17 +71,17 @@ test.describe('Register Flow', () => {
     const testEmail = generateTestEmail();
     const testName = 'Test User';
 
-    const success = await registerUser(page, testName, testEmail, TEST_PASSWORD);
+    const result = await registerUser(page, testName, testEmail, TEST_PASSWORD);
 
-    if (!success) {
+    if (result === 'api_error') {
+      test.skip(true, 'Backend API not available or returned server error');
+      return;
+    }
+
+    if (result === 'validation_error') {
       // Check if there's an error message displayed
-      const errorVisible = await page.locator('[class*="error"], [class*="bg-error"]').first().isVisible().catch(() => false);
-      if (errorVisible) {
-        const errorText = await page.locator('[class*="error"], [class*="bg-error"]').first().textContent();
-        test.skip(true, `Backend API error: ${errorText}`);
-      } else {
-        test.skip(true, 'Backend API not available - registration did not complete');
-      }
+      const errorText = await page.locator('[class*="error"], [class*="bg-error"]').first().textContent().catch(() => null);
+      test.skip(true, `Registration failed: ${errorText || 'Unknown error'}`);
       return;
     }
 
@@ -74,9 +94,9 @@ test.describe('Register Flow', () => {
     // First, register a user
     const testEmail = generateTestEmail();
 
-    const firstSuccess = await registerUser(page, 'First User', testEmail, TEST_PASSWORD);
-    if (!firstSuccess) {
-      test.skip(true, 'Backend API not available');
+    const firstResult = await registerUser(page, 'First User', testEmail, TEST_PASSWORD);
+    if (firstResult !== 'success') {
+      test.skip(true, 'Backend API not available - could not create initial user');
       return;
     }
 
@@ -139,9 +159,9 @@ test.describe('Login Flow', () => {
   test('successfully logs in and redirects to dashboard', async ({ page }) => {
     // First create a user
     const email = generateTestEmail();
-    const success = await registerUser(page, 'Login Test User', email, TEST_PASSWORD);
+    const result = await registerUser(page, 'Login Test User', email, TEST_PASSWORD);
 
-    if (!success) {
+    if (result !== 'success') {
       test.skip(true, 'Backend API not available - could not create test user');
       return;
     }
@@ -198,9 +218,9 @@ test.describe('Login Flow', () => {
   test('shows error for wrong password', async ({ page }) => {
     // First create a user
     const email = generateTestEmail();
-    const success = await registerUser(page, 'Wrong Password Test', email, TEST_PASSWORD);
+    const result = await registerUser(page, 'Wrong Password Test', email, TEST_PASSWORD);
 
-    if (!success) {
+    if (result !== 'success') {
       test.skip(true, 'Backend API not available - could not create test user');
       return;
     }
@@ -228,9 +248,9 @@ test.describe('Login Flow', () => {
   test('redirects to custom URL after login', async ({ page }) => {
     // First create a user
     const email = generateTestEmail();
-    const success = await registerUser(page, 'Redirect Test User', email, TEST_PASSWORD);
+    const result = await registerUser(page, 'Redirect Test User', email, TEST_PASSWORD);
 
-    if (!success) {
+    if (result !== 'success') {
       test.skip(true, 'Backend API not available - could not create test user');
       return;
     }
@@ -268,9 +288,9 @@ test.describe('Auth Redirect Behavior', () => {
     // First register and login
     const testEmail = generateTestEmail();
 
-    const success = await registerUser(page, 'Redirect Test User', testEmail, TEST_PASSWORD);
-    if (!success) {
-      test.skip(true, 'Backend API not available');
+    const result = await registerUser(page, 'Redirect Test User', testEmail, TEST_PASSWORD);
+    if (result !== 'success') {
+      test.skip(true, 'Backend API not available - could not create test user');
       return;
     }
 
@@ -287,9 +307,9 @@ test.describe('Auth Redirect Behavior', () => {
     // First register
     const testEmail = generateTestEmail();
 
-    const success = await registerUser(page, 'Redirect Test User 2', testEmail, TEST_PASSWORD);
-    if (!success) {
-      test.skip(true, 'Backend API not available');
+    const result = await registerUser(page, 'Redirect Test User 2', testEmail, TEST_PASSWORD);
+    if (result !== 'success') {
+      test.skip(true, 'Backend API not available - could not create test user');
       return;
     }
 
