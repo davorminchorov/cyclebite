@@ -159,6 +159,24 @@ use CycleBite\Tenant\ReactivateTenant\ReactivateTenantCommand;
 use CycleBite\Tenant\ReactivateTenant\ReactivateTenantHandler;
 use CycleBite\Tenant\RegisterTenant\RegisterTenantCommand;
 use CycleBite\Tenant\RegisterTenant\RegisterTenantHandler;
+use CycleBite\Portal\GetPortalMenus\GetPortalMenusHandler;
+use CycleBite\Portal\GetPortalMenus\GetPortalMenusQuery;
+use CycleBite\Portal\GetPortalOrders\GetPortalOrdersHandler;
+use CycleBite\Portal\GetPortalOrders\GetPortalOrdersQuery;
+use CycleBite\Portal\GetPortalProfile\GetPortalProfileHandler;
+use CycleBite\Portal\GetPortalProfile\GetPortalProfileQuery;
+use CycleBite\Portal\Login\LoginCommand as PortalLoginCommand;
+use CycleBite\Portal\Login\LoginHandler as PortalLoginHandler;
+use CycleBite\Portal\Logout\LogoutCommand as PortalLogoutCommand;
+use CycleBite\Portal\Logout\LogoutHandler as PortalLogoutHandler;
+use CycleBite\Portal\PlacePortalOrder\PlacePortalOrderCommand;
+use CycleBite\Portal\PlacePortalOrder\PlacePortalOrderHandler;
+use CycleBite\Portal\Register\RegisterCommand as PortalRegisterCommand;
+use CycleBite\Portal\Register\RegisterHandler as PortalRegisterHandler;
+use CycleBite\Portal\UpdateDietaryProfile\UpdateDietaryProfileCommand;
+use CycleBite\Portal\UpdateDietaryProfile\UpdateDietaryProfileHandler;
+use CycleBite\Portal\UpdateProfile\UpdateProfileCommand;
+use CycleBite\Portal\UpdateProfile\UpdateProfileHandler;
 use Illuminate\Support\ServiceProvider;
 
 /**
@@ -327,6 +345,18 @@ class SliceServiceProvider extends ServiceProvider
             $map->registerQueryHandler(GetInvoiceDetailQuery::class, GetInvoiceDetailHandler::class);
             $map->registerQueryHandler(GetOutstandingInvoicesQuery::class, GetOutstandingInvoicesHandler::class);
             $map->registerQueryHandler(GetPaymentHistoryQuery::class, GetPaymentHistoryHandler::class);
+
+            // Portal slice handlers
+            $map->registerCommandHandler(PortalLoginCommand::class, PortalLoginHandler::class);
+            $map->registerCommandHandler(PortalRegisterCommand::class, PortalRegisterHandler::class);
+            $map->registerCommandHandler(PortalLogoutCommand::class, PortalLogoutHandler::class);
+            $map->registerCommandHandler(PlacePortalOrderCommand::class, PlacePortalOrderHandler::class);
+            $map->registerCommandHandler(UpdateProfileCommand::class, UpdateProfileHandler::class);
+            $map->registerCommandHandler(UpdateDietaryProfileCommand::class, UpdateDietaryProfileHandler::class);
+
+            $map->registerQueryHandler(GetPortalProfileQuery::class, GetPortalProfileHandler::class);
+            $map->registerQueryHandler(GetPortalMenusQuery::class, GetPortalMenusHandler::class);
+            $map->registerQueryHandler(GetPortalOrdersQuery::class, GetPortalOrdersHandler::class);
 
             return $map;
         });

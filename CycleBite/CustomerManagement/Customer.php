@@ -6,9 +6,11 @@ namespace CycleBite\CustomerManagement;
 
 use App\Scopes\TenantScope;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Foundation\Auth\User as Authenticatable;
+use Illuminate\Notifications\Notifiable;
+use Laravel\Sanctum\HasApiTokens;
 use Laravel\Scout\Searchable;
 
 /**
@@ -31,11 +33,14 @@ use Laravel\Scout\Searchable;
  * @property string|null $cycle_menu_id
  * @property \Carbon\Carbon $created_at
  * @property \Carbon\Carbon $updated_at
+ * @property string|null $password
  * @property \Carbon\Carbon|null $deleted_at
  */
-class Customer extends Model
+class Customer extends Authenticatable
 {
+    use HasApiTokens;
     use HasFactory;
+    use Notifiable;
     use Searchable;
     use SoftDeletes;
 
@@ -80,6 +85,7 @@ class Customer extends Model
         'tenant_id',
         'name',
         'email',
+        'password',
         'phone',
         'address',
         'notes',
@@ -88,6 +94,16 @@ class Customer extends Model
         'dietary_patterns',
         'special_instructions',
         'cycle_menu_id',
+    ];
+
+    /**
+     * The attributes that should be hidden for serialization.
+     *
+     * @var list<string>
+     */
+    protected $hidden = [
+        'password',
+        'remember_token',
     ];
 
     /**
@@ -101,6 +117,7 @@ class Customer extends Model
             'tags' => 'array',
             'allergens' => 'array',
             'dietary_patterns' => 'array',
+            'password' => 'hashed',
             'created_at' => 'datetime',
             'updated_at' => 'datetime',
             'deleted_at' => 'datetime',

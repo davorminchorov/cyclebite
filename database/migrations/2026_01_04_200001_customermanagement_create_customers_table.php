@@ -16,6 +16,8 @@ return new class extends Migration
             $table->string('tenant_id');
             $table->string('name');
             $table->string('email');
+            $table->string('password')->nullable();
+            $table->rememberToken();
             $table->string('phone', 50)->nullable();
             $table->text('address')->nullable();
             $table->text('notes')->nullable();

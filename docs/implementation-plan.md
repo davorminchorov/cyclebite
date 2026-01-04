@@ -834,27 +834,54 @@ The onboarding flow is a single-session setup wizard that guides new tenants thr
 
 ---
 
-### 2.4 Portal Slice (`app/Slices/Portal/`)
+### 2.4 Portal Slice (`CycleBite/Portal/`) ✅ COMPLETE
 
-**Commands:**
-- [ ] `PlacePortalOrder/`
-  - [ ] Customer-facing order flow
-  - [ ] Session-only cart (no persistence)
+**Status:** Completed on 2026-01-04
 
-- [ ] `UpdateProfile/`
-  - [ ] Customer profile updates
+Customer-facing portal for self-service ordering and profile management. Uses Sanctum authentication separate from staff users, with simplified handlers that write directly to read models (no event sourcing complexity for customer self-service).
 
-- [ ] `UpdateDietaryProfile/`
-  - [ ] Customer dietary updates
+**Authentication Commands:**
+- [x] `Register/`
+  - [x] Sanctum token with 15-minute expiry
+  - [x] Existing passwordless customers can set password
+  - [x] Tests: 9 passing
+
+- [x] `Login/`
+  - [x] Customer-specific Sanctum tokens
+  - [x] Rate limited: 5 attempts/minute per IP
+
+- [x] `Logout/`
+  - [x] Revokes current token
+
+**Portal Commands:**
+- [x] `PlacePortalOrder/`
+  - [x] Session-only cart (no persistence)
+  - [x] Recipe price validation against tenant
+  - [x] Modifier support with price adjustments
+  - [x] Tests: 7 passing
+
+- [x] `UpdateProfile/`
+  - [x] Customer profile updates (name, phone, address)
+
+- [x] `UpdateDietaryProfile/`
+  - [x] Allergens, dietary patterns, special instructions
+  - [x] Tests: 7 passing
 
 **Queries:**
-- [ ] `GetPortalMenus/` - Available menus for customer
-- [ ] `GetPortalOrders/` - Customer's order history
-- [ ] `GetPortalProfile/` - Customer profile
+- [x] `GetPortalMenus/` - Available published menus with subscribed menu
+- [x] `GetPortalOrders/` - Paginated customer order history
+- [x] `GetPortalProfile/` - Customer profile with dietary info
 
 **Authentication:**
-- [ ] Customer Sanctum authentication (separate from staff)
-- [ ] Portal-specific rate limiting
+- [x] Customer Sanctum authentication (separate from staff via `customer` guard)
+- [x] Portal-specific rate limiting:
+  - Auth endpoints: 5/minute per IP
+  - API endpoints: 60/minute per user
+
+**Routes:**
+- [x] `routes.php` with all endpoints under `api/v1/portal/{tenantId}`
+
+**Total Tests:** 46 Portal slice tests (all passing)
 
 ---
 
@@ -1178,12 +1205,12 @@ These features are intentionally excluded from the initial release:
 | Phase 2.1: CustomerManagement Slice | ✅ Complete | 2026-01-04 |
 | Phase 2.2: Ordering Slice | ✅ Complete | 2026-01-04 |
 | Phase 2.3: Billing Slice | ✅ Complete | 2026-01-04 |
-| Phase 2.4: Portal Slice | 🔲 Not Started | - |
+| Phase 2.4: Portal Slice | ✅ Complete | 2026-01-04 |
 | Phase 3: Operations & Reporting | 🔲 Not Started | - |
 | Phase 4: Advanced Features | 🔲 Not Started | - |
 
 **Phase 1 Complete!** All core menu management features are implemented.
 
-**Phase 2 In Progress!** Customer management, ordering, and billing are complete. Portal slice remaining.
+**Phase 2 Complete!** Customer management, ordering, billing, and customer portal are all implemented.
 
-**Total Tests:** 261 passing (707 assertions)
+**Total Tests:** 307 passing (826 assertions)
