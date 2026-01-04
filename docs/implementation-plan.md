@@ -543,71 +543,106 @@ The onboarding flow is a single-session setup wizard that guides new tenants thr
 
 ## Phase 2: Customer & Ordering
 
-### 2.1 CustomerManagement Slice (`app/Slices/CustomerManagement/`)
+### 2.1 CustomerManagement Slice (`CycleBite/CustomerManagement/`) ✅ COMPLETE
+
+**Status:** Completed on 2026-01-04
 
 **Customer Commands:**
-- [ ] `CreateCustomer/`
-  - [ ] Freeform tags support
-  - [ ] Event: `CustomerCreated`
+- [x] `CreateCustomer/`
+  - [x] Freeform tags support (normalized to lowercase, deduplicated)
+  - [x] Event: `CustomerCreated`
+  - [x] Tests: 8 passing
 
-- [ ] `UpdateCustomer/`
-  - [ ] Event: `CustomerUpdated`
+- [x] `UpdateCustomer/`
+  - [x] Event: `CustomerUpdated`
 
-- [ ] `TagCustomer/`
-  - [ ] Event: `CustomerTagged`
+- [x] `TagCustomer/`
+  - [x] Event: `CustomerTagged`
 
-- [ ] `UntagCustomer/`
-  - [ ] Event: `CustomerUntagged`
+- [x] `UntagCustomer/`
+  - [x] Event: `CustomerUntagged`
 
-- [ ] `DeleteCustomer/`
-  - [ ] Soft delete
-  - [ ] Event: `CustomerDeleted`
+- [x] `DeleteCustomer/`
+  - [x] Soft delete (deleted customers cannot be modified)
+  - [x] Event: `CustomerDeleted`
 
 **Dietary Profile Commands:**
-- [ ] `SetDietaryProfile/`
-  - [ ] Event: `DietaryProfileSet`
+- [x] `SetDietaryProfile/`
+  - [x] Event: `DietaryProfileSet`
 
-- [ ] `AddAllergen/`
-  - [ ] Binary only (no severity)
-  - [ ] Event: `AllergenAdded`
+- [x] `AddAllergen/`
+  - [x] Binary only (no severity), normalized to lowercase
+  - [x] Event: `AllergenAdded`
 
-- [ ] `RemoveAllergen/`
-  - [ ] Event: `AllergenRemoved`
+- [x] `RemoveAllergen/`
+  - [x] Event: `AllergenRemoved`
 
-- [ ] `AddDietaryPattern/`
-  - [ ] Event: `DietaryPatternAdded`
+- [x] `AddDietaryPattern/`
+  - [x] Event: `DietaryPatternAdded`
 
-- [ ] `RemoveDietaryPattern/`
-  - [ ] Event: `DietaryPatternRemoved`
+- [x] `RemoveDietaryPattern/`
+  - [x] Event: `DietaryPatternRemoved`
 
 **Menu Selection Commands:**
-- [ ] `SelectCycleMenu/`
-  - [ ] Single menu subscription
-  - [ ] Event: `CycleMenuSelected`
+- [x] `SelectCycleMenu/`
+  - [x] Single menu subscription (idempotent - no event if already selected)
+  - [x] Event: `CycleMenuSelected`
 
 **Queries:**
-- [ ] `GetCustomerDirectory/` - Searchable list with tag filters
-- [ ] `GetCustomerProfile/` - Full details
-- [ ] `GetCustomerDietaryProfile/` - Dietary info
-- [ ] `GetCustomerMenuView/` - Menu with conflict indicators
+- [x] `GetCustomerDirectory/` - Searchable list with tag filters
+- [x] `GetCustomerProfile/` - Full details
+- [x] `GetCustomerDietaryProfile/` - Dietary info
+- [x] `GetCustomerMenuView/` - Menu with conflict indicators
 
 **Process Managers:**
-- [ ] `DietaryConflictDetector.php`
-  - [ ] Triggered by: `MenuPublished`
-  - [ ] Synchronous (blocks publish until complete)
-  - [ ] Emits: `DietaryConflictDetected`
+- [x] `DietaryConflictDetector.php`
+  - [x] Triggered by: `MenuPublished`
+  - [x] Synchronous (blocks publish until complete)
+  - [x] Emits: `DietaryConflictDetected`
+  - [x] Also supports single customer detection via `detectForCustomer()`
 
-**Models:**
-- [ ] `Customer.php`
-- [ ] `DietaryProfile.php`
+**Models (Read Models):**
+- [x] `Customer.php` (Eloquent with Scout searchable, TenantScope)
+- [x] `CustomerFactory.php`
 
 **Aggregates:**
-- [ ] `CustomerAggregate.php`
+- [x] `CustomerAggregate.php`
+  - [x] Full lifecycle management
+  - [x] Business rule enforcement (cannot modify deleted customer)
+  - [x] Tag/allergen normalization (lowercase)
+  - [x] Tests: 21 passing
+
+**Value Object IDs:**
+- [x] `CustomerId.php` (Snowflake-based)
+
+**Domain Events (12 total):**
+- [x] `CustomerCreated.php`
+- [x] `CustomerUpdated.php`
+- [x] `CustomerTagged.php`
+- [x] `CustomerUntagged.php`
+- [x] `CustomerDeleted.php`
+- [x] `DietaryProfileSet.php`
+- [x] `AllergenAdded.php`
+- [x] `AllergenRemoved.php`
+- [x] `DietaryPatternAdded.php`
+- [x] `DietaryPatternRemoved.php`
+- [x] `CycleMenuSelected.php`
+- [x] `DietaryConflictDetected.php`
+
+**Projectors:**
+- [x] `CustomerProjector.php`
 
 **Migrations:**
-- [ ] `create_customers_table.php`
-- [ ] `create_dietary_profiles_table.php`
-- [ ] `create_customer_events_table.php`
+- [x] `customermanagement_create_customers_table.php`
+- [x] `customermanagement_create_customer_events_table.php`
+
+**Routes:**
+- [x] `routes.php` with all API endpoints under `api/v1/customers`
+
+**Handler Registration:**
+- [x] All command and query handlers registered in `SliceServiceProvider.php`
+
+**Total Tests:** 29 CustomerManagement slice tests (all passing)
 
 ---
 

@@ -65,6 +65,36 @@ use CycleBite\Onboarding\CompleteOnboarding\CompleteOnboardingCommand;
 use CycleBite\Onboarding\CompleteOnboarding\CompleteOnboardingHandler;
 use CycleBite\Onboarding\GetOnboardingProgress\GetOnboardingProgressHandler;
 use CycleBite\Onboarding\GetOnboardingProgress\GetOnboardingProgressQuery;
+use CycleBite\CustomerManagement\AddAllergen\AddAllergenCommand;
+use CycleBite\CustomerManagement\AddAllergen\AddAllergenHandler;
+use CycleBite\CustomerManagement\AddDietaryPattern\AddDietaryPatternCommand;
+use CycleBite\CustomerManagement\AddDietaryPattern\AddDietaryPatternHandler;
+use CycleBite\CustomerManagement\CreateCustomer\CreateCustomerCommand;
+use CycleBite\CustomerManagement\CreateCustomer\CreateCustomerHandler;
+use CycleBite\CustomerManagement\DeleteCustomer\DeleteCustomerCommand;
+use CycleBite\CustomerManagement\DeleteCustomer\DeleteCustomerHandler;
+use CycleBite\CustomerManagement\GetCustomerDietaryProfile\GetCustomerDietaryProfileHandler;
+use CycleBite\CustomerManagement\GetCustomerDietaryProfile\GetCustomerDietaryProfileQuery;
+use CycleBite\CustomerManagement\GetCustomerDirectory\GetCustomerDirectoryHandler;
+use CycleBite\CustomerManagement\GetCustomerDirectory\GetCustomerDirectoryQuery;
+use CycleBite\CustomerManagement\GetCustomerMenuView\GetCustomerMenuViewHandler;
+use CycleBite\CustomerManagement\GetCustomerMenuView\GetCustomerMenuViewQuery;
+use CycleBite\CustomerManagement\GetCustomerProfile\GetCustomerProfileHandler;
+use CycleBite\CustomerManagement\GetCustomerProfile\GetCustomerProfileQuery;
+use CycleBite\CustomerManagement\RemoveAllergen\RemoveAllergenCommand;
+use CycleBite\CustomerManagement\RemoveAllergen\RemoveAllergenHandler;
+use CycleBite\CustomerManagement\RemoveDietaryPattern\RemoveDietaryPatternCommand;
+use CycleBite\CustomerManagement\RemoveDietaryPattern\RemoveDietaryPatternHandler;
+use CycleBite\CustomerManagement\SelectCycleMenu\SelectCycleMenuCommand;
+use CycleBite\CustomerManagement\SelectCycleMenu\SelectCycleMenuHandler;
+use CycleBite\CustomerManagement\SetDietaryProfile\SetDietaryProfileCommand;
+use CycleBite\CustomerManagement\SetDietaryProfile\SetDietaryProfileHandler;
+use CycleBite\CustomerManagement\TagCustomer\TagCustomerCommand;
+use CycleBite\CustomerManagement\TagCustomer\TagCustomerHandler;
+use CycleBite\CustomerManagement\UntagCustomer\UntagCustomerCommand;
+use CycleBite\CustomerManagement\UntagCustomer\UntagCustomerHandler;
+use CycleBite\CustomerManagement\UpdateCustomer\UpdateCustomerCommand;
+use CycleBite\CustomerManagement\UpdateCustomer\UpdateCustomerHandler;
 use CycleBite\Tenant\ArchiveTenant\ArchiveTenantCommand;
 use CycleBite\Tenant\ArchiveTenant\ArchiveTenantHandler;
 use CycleBite\Tenant\ConfigureMealPeriods\ConfigureMealPeriodsCommand;
@@ -201,6 +231,24 @@ class SliceServiceProvider extends ServiceProvider
             $map->registerCommandHandler(CompleteOnboardingCommand::class, CompleteOnboardingHandler::class);
 
             $map->registerQueryHandler(GetOnboardingProgressQuery::class, GetOnboardingProgressHandler::class);
+
+            // CustomerManagement slice handlers
+            $map->registerCommandHandler(CreateCustomerCommand::class, CreateCustomerHandler::class);
+            $map->registerCommandHandler(UpdateCustomerCommand::class, UpdateCustomerHandler::class);
+            $map->registerCommandHandler(TagCustomerCommand::class, TagCustomerHandler::class);
+            $map->registerCommandHandler(UntagCustomerCommand::class, UntagCustomerHandler::class);
+            $map->registerCommandHandler(DeleteCustomerCommand::class, DeleteCustomerHandler::class);
+            $map->registerCommandHandler(SetDietaryProfileCommand::class, SetDietaryProfileHandler::class);
+            $map->registerCommandHandler(AddAllergenCommand::class, AddAllergenHandler::class);
+            $map->registerCommandHandler(RemoveAllergenCommand::class, RemoveAllergenHandler::class);
+            $map->registerCommandHandler(AddDietaryPatternCommand::class, AddDietaryPatternHandler::class);
+            $map->registerCommandHandler(RemoveDietaryPatternCommand::class, RemoveDietaryPatternHandler::class);
+            $map->registerCommandHandler(SelectCycleMenuCommand::class, SelectCycleMenuHandler::class);
+
+            $map->registerQueryHandler(GetCustomerDirectoryQuery::class, GetCustomerDirectoryHandler::class);
+            $map->registerQueryHandler(GetCustomerProfileQuery::class, GetCustomerProfileHandler::class);
+            $map->registerQueryHandler(GetCustomerDietaryProfileQuery::class, GetCustomerDietaryProfileHandler::class);
+            $map->registerQueryHandler(GetCustomerMenuViewQuery::class, GetCustomerMenuViewHandler::class);
 
             return $map;
         });
