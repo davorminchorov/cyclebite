@@ -1,4 +1,52 @@
 /**
+ * Allergen type
+ */
+export type Allergen =
+  | 'gluten'
+  | 'dairy'
+  | 'eggs'
+  | 'fish'
+  | 'shellfish'
+  | 'tree_nuts'
+  | 'peanuts'
+  | 'soy'
+  | 'sesame'
+  | 'sulfites'
+  | 'mustard'
+  | 'celery'
+  | 'lupin'
+  | 'mollusks'
+
+/**
+ * Dietary tag type
+ */
+export type DietaryTag =
+  | 'vegetarian'
+  | 'vegan'
+  | 'gluten_free'
+  | 'dairy_free'
+  | 'nut_free'
+  | 'halal'
+  | 'kosher'
+  | 'low_sodium'
+  | 'low_carb'
+  | 'keto'
+  | 'paleo'
+  | 'whole30'
+
+/**
+ * Nutritional data
+ */
+export interface NutritionalData {
+  calories: number | null
+  protein: number | null
+  carbohydrates: number | null
+  fat: number | null
+  fiber: number | null
+  sodium: number | null
+}
+
+/**
  * Recipe attributes from API
  */
 export interface RecipeAttributes {
@@ -10,6 +58,9 @@ export interface RecipeAttributes {
   preparationTime: number | null
   servingSize: string | null
   imageUrl: string | null
+  allergens: Allergen[]
+  dietaryTags: DietaryTag[]
+  nutritionalData: NutritionalData | null
   createdAt: string
   updatedAt: string
 }
@@ -41,6 +92,7 @@ export interface CategoryAttributes {
   description: string | null
   sortOrder: number
   isActive: boolean
+  recipeCount?: number
   createdAt: string
   updatedAt: string
 }
@@ -86,7 +138,7 @@ export interface CreateRecipeInput {
   servingSize?: string | null
 }
 
-export interface UpdateRecipeInput extends Partial<CreateRecipeInput> {}
+export type UpdateRecipeInput = Partial<CreateRecipeInput>
 
 /**
  * Input types for creating/updating categories
@@ -98,7 +150,7 @@ export interface CreateCategoryInput {
   isActive?: boolean
 }
 
-export interface UpdateCategoryInput extends Partial<CreateCategoryInput> {}
+export type UpdateCategoryInput = Partial<CreateCategoryInput>
 
 /**
  * Filter options for listing recipes
@@ -109,6 +161,10 @@ export interface RecipeFilters {
   search?: string
   categoryId?: string
   isActive?: boolean
+  dietaryTags?: DietaryTag[]
+  excludeAllergens?: Allergen[]
+  sortBy?: 'name' | 'price' | 'createdAt'
+  sortDirection?: 'asc' | 'desc'
 }
 
 /**
