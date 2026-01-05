@@ -1,6 +1,5 @@
 'use client'
 
-import { Fragment } from 'react'
 import {
   Listbox,
   ListboxButton,
@@ -9,6 +8,7 @@ import {
   Transition,
 } from '@headlessui/react'
 import { CheckIcon, ChevronUpDownIcon } from '@heroicons/react/20/solid'
+import { Fragment } from 'react'
 
 import { cn } from '@/lib/utils/cn'
 

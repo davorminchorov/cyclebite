@@ -2,8 +2,8 @@
 
 import { forwardRef, type InputHTMLAttributes } from 'react'
 
-import { cn } from '@/lib/utils/cn'
 import { Input } from '@/components/ui/Input'
+import { cn } from '@/lib/utils/cn'
 
 export interface FormFieldProps extends InputHTMLAttributes<HTMLInputElement> {
   name: string

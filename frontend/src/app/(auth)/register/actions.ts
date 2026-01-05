@@ -1,8 +1,9 @@
 'use server'
 
 import { redirect } from 'next/navigation'
-import { setAuthToken } from '@/lib/auth/session'
+
 import { registerSchema } from '@/features/auth/schemas'
+import { setAuthToken } from '@/lib/auth/session'
 
 export interface RegisterState {
   error?: string
@@ -46,7 +47,14 @@ export async function register(_prevState: RegisterState | undefined, formData: 
     })
 
     if (!response.ok) {
-      const error = await response.json()
+      const text = await response.text()
+      let error
+      try {
+        error = JSON.parse(text)
+      } catch {
+        console.error('Non-JSON error response:', response.status, text.substring(0, 500))
+        return { error: `Server error (${response.status}). Please try again.` }
+      }
 
       // Handle validation errors from backend
       if (response.status === 422 && error.errors) {
@@ -58,6 +66,7 @@ export async function register(_prevState: RegisterState | undefined, formData: 
         return { fieldErrors }
       }
 
+      console.error('Registration API error:', JSON.stringify(error, null, 2))
       return { error: error.errors?.[0]?.detail || 'Registration failed. Please try again.' }
     }
 
@@ -66,8 +75,9 @@ export async function register(_prevState: RegisterState | undefined, formData: 
 
     // Set auth cookie
     await setAuthToken(token)
-  } catch {
-    return { error: 'An unexpected error occurred. Please try again.' }
+  } catch (e) {
+    console.error('Registration error:', e)
+    return { error: e instanceof Error ? e.message : 'An unexpected error occurred. Please try again.' }
   }
 
   // Redirect to onboarding or dashboard

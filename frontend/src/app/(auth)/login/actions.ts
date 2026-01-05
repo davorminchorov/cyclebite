@@ -1,8 +1,9 @@
 'use server'
 
 import { redirect } from 'next/navigation'
-import { setAuthToken } from '@/lib/auth/session'
+
 import { loginSchema } from '@/features/auth/schemas'
+import { setAuthToken } from '@/lib/auth/session'
 
 export interface LoginState {
   error?: string

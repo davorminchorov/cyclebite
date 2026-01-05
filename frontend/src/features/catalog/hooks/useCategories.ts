@@ -1,7 +1,9 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
+
+import { toast } from '@/stores/notifications'
+
 import { categoriesApi } from '../api'
 import type { CategoryFilters, CreateCategoryInput, UpdateCategoryInput } from '../types'
-import { toast } from '@/stores/notifications'
 
 /**
  * Query keys for categories

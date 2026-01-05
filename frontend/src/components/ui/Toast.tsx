@@ -1,6 +1,5 @@
 'use client'
 
-import { Fragment } from 'react'
 import { Transition } from '@headlessui/react'
 import {
   CheckCircleIcon,
@@ -9,6 +8,7 @@ import {
   InformationCircleIcon,
   XMarkIcon,
 } from '@heroicons/react/24/outline'
+import { Fragment } from 'react'
 
 import { cn } from '@/lib/utils/cn'
 import { useNotificationsStore, type Notification } from '@/stores/notifications'

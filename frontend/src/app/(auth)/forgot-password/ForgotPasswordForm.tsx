@@ -1,9 +1,12 @@
 'use client'
 
-import { useActionState } from 'react'
 import Link from 'next/link'
-import { forgotPassword, type ForgotPasswordState } from './actions'
+import { useActionState } from 'react'
+
 import { Button } from '@/components/ui/Button'
+
+import { forgotPassword, type ForgotPasswordState } from './actions'
+
 
 export function ForgotPasswordForm() {
   const [state, formAction, isPending] = useActionState<ForgotPasswordState | undefined, FormData>(

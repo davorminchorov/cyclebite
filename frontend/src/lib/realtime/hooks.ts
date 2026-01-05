@@ -1,10 +1,11 @@
 'use client'
 
-import { useEffect, useCallback } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
+import { useEffect, useCallback } from 'react'
 
 import { useEcho } from '@/providers/EchoProvider'
 import { useNotificationsStore } from '@/stores/notifications'
+
 import { channels, events } from './channels'
 
 /**

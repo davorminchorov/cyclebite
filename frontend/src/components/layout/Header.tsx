@@ -1,7 +1,5 @@
 'use client'
 
-import { Fragment } from 'react'
-import Link from 'next/link'
 import { Menu, MenuButton, MenuItem, MenuItems, Transition } from '@headlessui/react'
 import {
   Bars3Icon,
@@ -9,6 +7,8 @@ import {
   MagnifyingGlassIcon,
   UserCircleIcon,
 } from '@heroicons/react/24/outline'
+import Link from 'next/link'
+import { Fragment } from 'react'
 
 import { cn } from '@/lib/utils/cn'
 import { useUIStore } from '@/stores/ui'

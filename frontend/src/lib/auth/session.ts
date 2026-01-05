@@ -1,5 +1,6 @@
 import { cookies } from 'next/headers'
 import { redirect } from 'next/navigation'
+
 import type { User, UserRole, Session } from '@/types/auth'
 
 const AUTH_COOKIE_NAME = 'sanctum_token'

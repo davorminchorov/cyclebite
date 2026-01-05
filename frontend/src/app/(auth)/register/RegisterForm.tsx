@@ -1,8 +1,10 @@
 'use client'
 
 import { useActionState } from 'react'
-import { register, type RegisterState } from './actions'
+
 import { Button } from '@/components/ui/Button'
+
+import { register, type RegisterState } from './actions'
 
 export function RegisterForm() {
   const [state, formAction, isPending] = useActionState<RegisterState | undefined, FormData>(register, undefined)

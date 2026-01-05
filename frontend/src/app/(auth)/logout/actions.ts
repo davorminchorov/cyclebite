@@ -1,6 +1,7 @@
 'use server'
 
 import { redirect } from 'next/navigation'
+
 import { clearAuthToken, getAuthToken } from '@/lib/auth/session'
 
 export async function logout(): Promise<void> {

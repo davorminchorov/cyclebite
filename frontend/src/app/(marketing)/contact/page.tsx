@@ -1,6 +1,6 @@
+import { EnvelopeIcon, PhoneIcon } from '@heroicons/react/24/outline'
 import type { Metadata } from 'next'
 
-import { EnvelopeIcon, PhoneIcon } from '@heroicons/react/24/outline'
 
 import { CalendarBooking, ContactForm } from '@/components/marketing'
 

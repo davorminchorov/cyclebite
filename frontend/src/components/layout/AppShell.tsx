@@ -2,8 +2,8 @@
 
 import { type ReactNode } from 'react'
 
-import { DesktopSidebar, MobileSidebar } from './Sidebar'
 import { Header } from './Header'
+import { DesktopSidebar, MobileSidebar } from './Sidebar'
 
 export interface AppShellProps {
   children: ReactNode

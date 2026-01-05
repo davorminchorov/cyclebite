@@ -1,7 +1,9 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
+
+import { toast } from '@/stores/notifications'
+
 import { recipesApi } from '../api'
 import type { RecipeFilters, CreateRecipeInput, UpdateRecipeInput } from '../types'
-import { toast } from '@/stores/notifications'
 
 /**
  * Query keys for recipes

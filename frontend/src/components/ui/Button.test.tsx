@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
 
 import { render, screen } from '../../../tests/utils'
+
 import { Button } from './Button'
 
 describe('Button', () => {

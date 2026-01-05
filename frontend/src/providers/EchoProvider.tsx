@@ -1,5 +1,6 @@
 'use client'
 
+import type Echo from 'laravel-echo'
 import {
   createContext,
   useContext,
@@ -8,7 +9,6 @@ import {
   useCallback,
   type ReactNode,
 } from 'react'
-import type Echo from 'laravel-echo'
 
 import { initializeEcho, disconnectEcho } from '@/lib/realtime/echo'
 import { useRealtimeStore } from '@/stores/realtime'

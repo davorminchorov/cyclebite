@@ -1,5 +1,5 @@
-import { cn } from '@/lib/utils/cn'
 import { Button } from '@/components/ui/Button'
+import { cn } from '@/lib/utils/cn'
 
 export interface EmptyStateProps {
   icon?: React.ReactNode

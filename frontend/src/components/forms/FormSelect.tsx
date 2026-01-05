@@ -1,9 +1,10 @@
 'use client'
 
-import { cn } from '@/lib/utils/cn'
 import { Select, type SelectOption } from '@/components/ui/Select'
-import { FormLabel } from './FormLabel'
+import { cn } from '@/lib/utils/cn'
+
 import { FormError } from './FormError'
+import { FormLabel } from './FormLabel'
 
 export interface FormSelectProps {
   name: string

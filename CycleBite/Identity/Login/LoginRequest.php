@@ -20,6 +20,18 @@ class LoginRequest extends FormRequest
     }
 
     /**
+     * Prepare the data for validation.
+     *
+     * Unwraps JSON:API format if present.
+     */
+    protected function prepareForValidation(): void
+    {
+        if ($this->has('data.attributes')) {
+            $this->merge($this->input('data.attributes'));
+        }
+    }
+
+    /**
      * Get the validation rules that apply to the request.
      *
      * @return array<string, array<int, string>>

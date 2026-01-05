@@ -1,6 +1,10 @@
-import { Suspense } from 'react'
 import type { Metadata } from 'next'
 import Link from 'next/link'
+import { redirect } from 'next/navigation'
+import { Suspense } from 'react'
+
+import { getSession } from '@/lib/auth/session'
+
 import { RegisterForm } from './RegisterForm'
 
 export const metadata: Metadata = {
@@ -8,7 +12,13 @@ export const metadata: Metadata = {
   description: 'Create your CycleBite account to start managing meal prep operations',
 }
 
-export default function RegisterPage() {
+export default async function RegisterPage() {
+  // If user is already authenticated, redirect to dashboard
+  const session = await getSession()
+  if (session.isAuthenticated) {
+    redirect('/dashboard')
+  }
+
   return (
     <div className="flex min-h-screen flex-col items-center justify-center bg-gray-50 px-4 py-12 dark:bg-surface-dark sm:px-6 lg:px-8">
       <div className="w-full max-w-md space-y-8">

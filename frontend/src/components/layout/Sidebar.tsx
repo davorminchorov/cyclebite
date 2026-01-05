@@ -1,8 +1,5 @@
 'use client'
 
-import { Fragment } from 'react'
-import Link from 'next/link'
-import { usePathname } from 'next/navigation'
 import { Dialog, DialogPanel, Transition, TransitionChild } from '@headlessui/react'
 import {
   XMarkIcon,
@@ -17,6 +14,9 @@ import {
   ChartBarIcon,
   Cog6ToothIcon,
 } from '@heroicons/react/24/outline'
+import Link from 'next/link'
+import { usePathname } from 'next/navigation'
+import { Fragment } from 'react'
 
 import { cn } from '@/lib/utils/cn'
 import { useUIStore } from '@/stores/ui'

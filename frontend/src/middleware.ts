@@ -20,11 +20,6 @@ const publicPaths = [
 ]
 
 /**
- * Auth paths (login, register, etc.) - redirect to dashboard if authenticated
- */
-const authPaths = ['/login', '/register', '/forgot-password']
-
-/**
  * Customer portal paths - use different auth cookie
  */
 const portalPrefix = '/portal'
@@ -34,13 +29,6 @@ const portalPrefix = '/portal'
  */
 function isPublicPath(pathname: string): boolean {
   return publicPaths.some((path) => pathname === path || pathname.startsWith(`${path}/`))
-}
-
-/**
- * Check if path is an auth page
- */
-function isAuthPath(pathname: string): boolean {
-  return authPaths.some((path) => pathname === path || pathname.startsWith(`${path}/`))
 }
 
 /**
@@ -74,12 +62,9 @@ export function middleware(request: NextRequest) {
     return NextResponse.next()
   }
 
-  // Redirect authenticated users away from auth pages
-  if (token && isAuthPath(pathname)) {
-    return NextResponse.redirect(new URL('/dashboard', request.url))
-  }
-
   // Allow public paths without authentication
+  // Note: Auth pages handle their own redirect if user is already authenticated
+  // This avoids redirect loops when token exists but is invalid
   if (isPublicPath(pathname)) {
     return NextResponse.next()
   }

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import { render, screen } from '../../../tests/utils'
+
 import { Badge } from './Badge'
 
 describe('Badge', () => {
