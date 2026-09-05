@@ -30,6 +30,35 @@ brew install serversideup/tap/spin
 bash -c "$(curl -fsSL https://raw.githubusercontent.com/serversideup/spin/main/tools/install.sh)"
 ```
 
+## Local development
+
+Development uses one shared Traefik proxy for all Spin projects on the machine instead of a
+per-project Traefik. Set it up once:
+
+1. `git clone https://github.com/davorminchorov/spin-template-laravel-stack /tmp/spin-template`
+   and copy `proxy/docker-compose.yml` and `proxy/traefik.yml` to `~/.spin-proxy/`.
+2. Certificates (needs `mkcert`, run `mkcert -install` once):
+   ```
+   mkcert -cert-file ~/.spin-proxy/certs/default.pem -key-file ~/.spin-proxy/certs/default-key.pem "*.test" localhost 127.0.0.1 ::1
+   mkcert -cert-file ~/.spin-proxy/certs/cyclebite.pem -key-file ~/.spin-proxy/certs/cyclebite-key.pem cyclebite.test "*.cyclebite.test"
+   ```
+   Then create `~/.spin-proxy/dynamic/default.yml` and `~/.spin-proxy/dynamic/cyclebite.yml`
+   (see the template README for the two files).
+3. Resolve `*.test` to 127.0.0.1 (dnsmasq + `/etc/resolver/test`, or add the hostnames below to `/etc/hosts`).
+4. `docker compose -f ~/.spin-proxy/docker-compose.yml up -d`
+
+Then `spin up` as usual.
+
+| Service | URL |
+|---------|-----|
+| App | https://cyclebite.test |
+| Vite | https://vite.cyclebite.test |
+| Mailpit | https://mailpit.cyclebite.test |
+| Reverb | https://reverb.cyclebite.test |
+| Meilisearch | https://meilisearch.cyclebite.test |
+| Database | localhost:46226 (override with `DB_FORWARD_PORT`) |
+| Traefik dashboard | http://localhost:8080 |
+
 ## Getting Started
 
 ### 1. Clone the repository
@@ -49,7 +78,7 @@ Update the `.env` file with appropriate values:
 
 ```env
 APP_NAME=CycleBite
-APP_URL=https://cyclebite.dev.test
+APP_URL=https://cyclebite.test
 
 DB_CONNECTION=mysql
 DB_HOST=mysql
@@ -59,17 +88,10 @@ DB_USERNAME=cyclebite
 DB_PASSWORD=cyclebite
 ```
 
-### 3. Add local domains to hosts file
+### 3. Local domain resolution
 
-Add the following entries to your `/etc/hosts` file (or `C:\Windows\System32\drivers\etc\hosts` on Windows):
-
-```
-127.0.0.1 cyclebite.dev.test
-127.0.0.1 vite.dev.test
-127.0.0.1 mailpit.dev.test
-127.0.0.1 reverb.dev.test
-127.0.0.1 meilisearch.dev.test
-```
+Hostnames end in `.test` and resolve to `127.0.0.1` automatically once the shared development
+proxy is installed (dnsmasq). See "Local development" below for one-time setup.
 
 ### 4. Trust the local SSL certificate
 
@@ -101,8 +123,10 @@ This starts all services:
 - **reverb** - Laravel Reverb WebSocket server
 - **meilisearch** - Search engine
 - **mailpit** - Email testing
-- **traefik** - Reverse proxy with SSL termination
 - **schedule** - Laravel scheduler
+
+Routing to `*.cyclebite.test` is handled by the shared development proxy (see "Local development"
+below), which must be running before `spin up`.
 
 ### 6. Install dependencies and set up the application
 
@@ -124,11 +148,11 @@ spin exec node npm install
 
 | Service | URL |
 |---------|-----|
-| Application | https://cyclebite.dev.test |
-| Vite Dev Server | https://vite.dev.test |
-| Mailpit (Email) | https://mailpit.dev.test |
-| Reverb (WebSocket) | https://reverb.dev.test |
-| Meilisearch | https://meilisearch.dev.test |
+| Application | https://cyclebite.test |
+| Vite Dev Server | https://vite.cyclebite.test |
+| Mailpit (Email) | https://mailpit.cyclebite.test |
+| Reverb (WebSocket) | https://reverb.cyclebite.test |
+| Meilisearch | https://meilisearch.cyclebite.test |
 | Traefik Dashboard | http://localhost:8080 |
 
 ## Common Commands
@@ -219,7 +243,7 @@ spin exec php php artisan migrate:fresh
 ### Horizon (Queue Management)
 
 Horizon is automatically started with `spin up`. Access the dashboard at:
-https://cyclebite.dev.test/horizon
+https://cyclebite.test/horizon
 
 ```bash
 # Restart Horizon after code changes
@@ -275,7 +299,7 @@ Key environment variables for development:
 
 | Variable | Description | Default |
 |----------|-------------|---------|
-| `APP_URL` | Application URL | `https://cyclebite.dev.test` |
+| `APP_URL` | Application URL | `https://cyclebite.test` |
 | `DB_HOST` | Database host | `mysql` |
 | `DB_DATABASE` | Database name | `cyclebite` |
 | `DB_USERNAME` | Database user | `cyclebite` |
